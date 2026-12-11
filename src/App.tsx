@@ -4,6 +4,7 @@ import { FlangeMaterialPanel } from './components/FlangeMaterialPanel';
 import { Header } from './components/Header';
 import { PhysicsAuditPanel } from './components/PhysicsAuditPanel';
 import { ProcessConfigPanel } from './components/ProcessConfigPanel';
+import { RobotCompareModal } from './components/RobotCompareModal';
 import { RobotRecommendation } from './components/RobotRecommendation';
 import { SAMPLE_EOATS } from './data/sampleEoats';
 import { exportModelToStlBlob, loadCadFile } from './engine/cadLoader';
@@ -12,7 +13,11 @@ import {
   createFlangeFrameFromSnap,
 } from './engine/massProperties';
 import { generateHtmlSizingReport, generateJsonReport } from './engine/reportExport';
-import { sizeRobotsForEoat } from './engine/robotSizer';
+import {
+  computeOptimizationOpportunities,
+  sizeRobotsForEoat,
+  type OptimizationOpportunity,
+} from './engine/robotSizer';
 import type {
   CadUnit,
   FlangeFrame,
@@ -88,6 +93,8 @@ export const App: React.FC = () => {
   const [leftTab, setLeftTab] = useState<LeftTab>('tooling');
   const [pickFaceMode, setPickFaceMode] = useState(false);
   const [physicsModalOpen, setPhysicsModalOpen] = useState(false);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
+  const [highlightedPartId, setHighlightedPartId] = useState<string | null>(null);
   const [inspectedRobotId, setInspectedRobotId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -101,6 +108,21 @@ export const App: React.FC = () => {
   const sizing = useMemo(
     () => sizeRobotsForEoat(massProps, process),
     [massProps, process]
+  );
+
+  const opportunities = useMemo(
+    () =>
+      computeOptimizationOpportunities(
+        model.parts,
+        unit,
+        flangeFrame,
+        workpiece,
+        process,
+        massProps,
+        sizing,
+        computeAssemblyMassProperties
+      ),
+    [model.parts, unit, flangeFrame, workpiece, process, massProps, sizing]
   );
 
   const activeEval = useMemo(() => {
@@ -126,6 +148,7 @@ export const App: React.FC = () => {
     setIsLoading(true);
     setErrorMessage(null);
     setPickFaceMode(false);
+    setHighlightedPartId(null);
     try {
       const loaded = await loadCadFile(file);
       setModel(loaded);
@@ -152,6 +175,7 @@ export const App: React.FC = () => {
     if (!def) return;
     setErrorMessage(null);
     setPickFaceMode(false);
+    setHighlightedPartId(null);
     const built = def.build();
     const preset = built.samplePreset;
     const snap = preset?.flangeSnap && preset.flangeSnap !== 'custom' ? preset.flangeSnap : 'neg-z';
@@ -167,6 +191,26 @@ export const App: React.FC = () => {
       ...(preset?.process ?? {}),
     }));
     setInspectedRobotId(null);
+  }, []);
+
+  const handleApplyOpportunity = useCallback((opp: OptimizationOpportunity) => {
+    if (opp.kind === 'cfrp-swap') {
+      const metalIds = new Set(['steel-1018', 'ss-304', 'al-6061', 'al-7075', 'al-extrusion']);
+      setModel((prev) => ({
+        ...prev,
+        parts: prev.parts.map((p) =>
+          p.included &&
+          metalIds.has(p.materialId) &&
+          !/flange|iso|bolt|pin|jaw/i.test(p.name)
+            ? { ...p, materialId: 'cfrp', color: [0.22, 0.25, 0.3] }
+            : p
+        ),
+      }));
+      setInspectedRobotId(null);
+    } else if (opp.kind === 'allow-4axis') {
+      setProcess((prev) => ({ ...prev, include4AxisPalletizers: true }));
+      setInspectedRobotId(opp.targetRobot.robot.id);
+    }
   }, []);
 
   const handleSnapFlange = useCallback(
@@ -267,8 +311,7 @@ export const App: React.FC = () => {
       {/* Full-Bleed 3-Pane Architectural CAD Workbench */}
       <main className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
         {/* Left Inspector Rail */}
-        <aside className="order-2 flex w-full shrink-0 flex-col border-t border-[#e5e7eb] bg-white lg:order-1 lg:w-[292px] lg:border-r lg:border-t-0 xl:w-[316px]">
-          {/* Clean underlined 2-tab rail header */}
+        <aside className="order-2 flex w-full shrink-0 flex-col border-t border-[#e5e7eb] bg-white lg:order-1 lg:w-[290px] lg:border-r lg:border-t-0 xl:w-[312px]">
           <div className="flex shrink-0 border-b border-[#e5e7eb] px-4">
             {(
               [
@@ -303,6 +346,8 @@ export const App: React.FC = () => {
                 process={process}
                 massProps={massProps}
                 pickFaceMode={pickFaceMode}
+                highlightedPartId={highlightedPartId}
+                onHoverPart={setHighlightedPartId}
                 onSnapFlange={handleSnapFlange}
                 onTogglePickFace={setPickFaceMode}
                 onUpdateFlangeOffset={handleUpdateFlangeOffset}
@@ -325,7 +370,7 @@ export const App: React.FC = () => {
           </div>
         </aside>
 
-        {/* Center Expansive 3D Studio CAD Canvas */}
+        {/* Center Expansive 3D Robot Cell & CAD Studio Canvas */}
         <section className="order-1 flex min-w-0 flex-1 flex-col lg:order-2">
           <CadViewport
             model={model}
@@ -333,23 +378,29 @@ export const App: React.FC = () => {
             flangeFrame={flangeFrame}
             workpiece={workpiece}
             massProps={massProps}
+            activeRobot={activeEval?.robot ?? null}
+            highlightedPartId={highlightedPartId}
             pickFaceMode={pickFaceMode}
             isLoading={isLoading}
             errorMessage={errorMessage}
             onTogglePickFace={setPickFaceMode}
             onPickFlangeFrame={(frame) => setFlangeFrame(frame)}
+            onHoverPart={setHighlightedPartId}
             onDropFile={handleLoadFile}
             onOpenPhysicsAudit={() => setPhysicsModalOpen(true)}
           />
         </section>
 
         {/* Right Exact Robot Verdict & Sizing Panel */}
-        <aside className="order-3 w-full shrink-0 border-t border-[#e5e7eb] bg-white lg:w-[372px] lg:border-l lg:border-t-0 xl:w-[412px]">
+        <aside className="order-3 w-full shrink-0 border-t border-[#e5e7eb] bg-white lg:w-[376px] lg:border-l lg:border-t-0 xl:w-[416px]">
           <RobotRecommendation
             sizing={sizing}
             massProps={massProps}
+            opportunities={opportunities}
             inspectedRobotId={inspectedRobotId}
             onSelectRobot={setInspectedRobotId}
+            onApplyOpportunity={handleApplyOpportunity}
+            onOpenCompare={() => setCompareModalOpen(true)}
           />
         </aside>
       </main>
@@ -362,6 +413,15 @@ export const App: React.FC = () => {
         process={process}
         activeEval={activeEval}
         onClose={() => setPhysicsModalOpen(false)}
+      />
+
+      {/* Side-by-Side Cross-OEM Robot Comparison Matrix */}
+      <RobotCompareModal
+        open={compareModalOpen}
+        candidates={sizing.bestPerOem}
+        recommendedId={sizing.recommended?.robot.id ?? null}
+        onSelectRobot={(id) => setInspectedRobotId(id)}
+        onClose={() => setCompareModalOpen(false)}
       />
     </div>
   );

@@ -21,6 +21,8 @@ interface FlangeMaterialPanelProps {
   process: ProcessConfig;
   massProps: AssemblyMassProperties;
   pickFaceMode: boolean;
+  highlightedPartId: string | null;
+  onHoverPart: (partId: string | null) => void;
   onSnapFlange: (face: Exclude<FlangeSnapFace, 'custom'>) => void;
   onTogglePickFace: (enabled: boolean) => void;
   onUpdateFlangeOffset: (axis: 0 | 1 | 2, valueMm: number) => void;
@@ -47,6 +49,8 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
   process,
   massProps,
   pickFaceMode,
+  highlightedPartId,
+  onHoverPart,
   onSnapFlange,
   onTogglePickFace,
   onUpdateFlangeOffset,
@@ -287,12 +291,15 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
           {parts.map((part) => {
             const summary = partSummaryMap.get(part.id);
             const mat = MATERIAL_BY_ID[part.materialId];
+            const isHighlighted = highlightedPartId === part.id;
             return (
               <div
                 key={part.id}
-                className={`py-2 transition ${
-                  part.included ? '' : 'opacity-40'
-                }`}
+                onMouseEnter={() => onHoverPart(part.id)}
+                onMouseLeave={() => onHoverPart(null)}
+                className={`-mx-2 rounded-md px-2 py-2 transition ${
+                  isHighlighted ? 'bg-[#fff7ed]' : ''
+                } ${part.included ? '' : 'opacity-40'}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">

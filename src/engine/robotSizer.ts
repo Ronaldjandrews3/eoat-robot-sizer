@@ -415,3 +415,102 @@ export function sizeRobotsForEoat(
     inertiaOrMomentTrap,
   };
 }
+
+export interface OptimizationOpportunity {
+  id: string;
+  title: string;
+  actionLabel: string;
+  impactSummary: string;
+  targetRobot: RobotEvaluation;
+  massSavedKg: number;
+  inertiaSavedPct: number;
+  kind: 'cfrp-swap' | 'allow-4axis' | 'trim-safety';
+}
+
+/**
+ * Computes actionable, physics-backed optimization recommendations (e.g., swapping
+ * aluminum/steel beams to carbon fiber or enabling 4-axis palletizers) that actually
+ * unlock a smaller / lower-cost robot class!
+ */
+export function computeOptimizationOpportunities(
+  parts: import('../types/cad').CadPart[],
+  unit: import('../types/cad').CadUnit,
+  flangeFrame: import('../types/cad').FlangeFrame,
+  workpiece: import('../types/cad').WorkpieceConfig,
+  process: ProcessConfig,
+  currentProps: AssemblyMassProperties,
+  currentSizing: SizingSummary,
+  computePropsFn: typeof import('./massProperties').computeAssemblyMassProperties
+): OptimizationOpportunity[] {
+  const opportunities: OptimizationOpportunity[] = [];
+  const currentRec = currentSizing.recommended;
+  if (!currentRec) return opportunities;
+
+  // Opportunity 1: Swap heavy metal beams/extrusions/plates to Carbon Fiber (CFRP)
+  const metalIds = new Set(['steel-1018', 'ss-304', 'al-6061', 'al-7075', 'al-extrusion']);
+  const hasSwappable = parts.some(
+    (p) =>
+      p.included &&
+      metalIds.has(p.materialId) &&
+      !/flange|iso|bolt|pin|jaw/i.test(p.name)
+  );
+
+  if (hasSwappable && process.measuredMassOverrideKg === null) {
+    const cfrpParts = parts.map((p) =>
+      p.included &&
+      metalIds.has(p.materialId) &&
+      !/flange|iso|bolt|pin|jaw/i.test(p.name)
+        ? { ...p, materialId: 'cfrp' }
+        : p
+    );
+    const cfrpProps = computePropsFn(cfrpParts, unit, flangeFrame, workpiece, process);
+    const cfrpSizing = sizeRobotsForEoat(cfrpProps, process);
+    const massSaved = currentProps.totalMassKg - cfrpProps.totalMassKg;
+    const j6Before = Math.max(1e-6, currentProps.totalInertiaFlange.izz);
+    const inertiaSavedPct = ((j6Before - cfrpProps.totalInertiaFlange.izz) / j6Before) * 100;
+
+    if (
+      cfrpSizing.recommended &&
+      cfrpSizing.recommended.robot.payloadKg < currentRec.robot.payloadKg &&
+      massSaved > 0.5
+    ) {
+      opportunities.push({
+        id: 'opt-cfrp',
+        title: `Downsize to ${cfrpSizing.recommended.robot.oem} ${cfrpSizing.recommended.robot.model}`,
+        actionLabel: 'Apply CFRP Frame',
+        impactSummary: `Swapping structural frame bodies to Carbon Fiber (CFRP) cuts ${massSaved.toFixed(1)} kg & ${Math.max(0, inertiaSavedPct).toFixed(0)}% J6 inertia — dropping from ${currentRec.robot.payloadKg} kg to ${cfrpSizing.recommended.robot.payloadKg} kg class.`,
+        targetRobot: cfrpSizing.recommended,
+        massSavedKg: massSaved,
+        inertiaSavedPct: Math.max(0, inertiaSavedPct),
+        kind: 'cfrp-swap',
+      });
+    }
+  }
+
+  // Opportunity 2: If application is palletizing and 4-axis palletizers are disabled
+  if (
+    !process.include4AxisPalletizers &&
+    (process.application === 'palletizing' || currentRec.robot.payloadKg >= 80)
+  ) {
+    const palSizing = sizeRobotsForEoat(currentProps, {
+      ...process,
+      include4AxisPalletizers: true,
+    });
+    const best4Axis = palSizing.passing.find((e) => e.robot.axes === 4);
+    if (best4Axis && best4Axis.maxUtilizationPct < currentRec.maxUtilizationPct - 10) {
+      opportunities.push({
+        id: 'opt-4axis',
+        title: `Consider 4-Axis Palletizer (${best4Axis.robot.oem} ${best4Axis.robot.model})`,
+        actionLabel: 'Enable 4-Axis',
+        impactSummary: `Dedicated 4-axis palletizer keeps the EOAT vertical, slashing wrist bending moments (${best4Axis.maxUtilizationPct.toFixed(0)}% peak load, ${best4Axis.robot.reachMm} mm reach) with up to 2,000 cycles/hr.`,
+        targetRobot: best4Axis,
+        massSavedKg: 0,
+        inertiaSavedPct: 0,
+        kind: 'allow-4axis',
+      });
+    }
+  }
+
+  return opportunities;
+}
+
