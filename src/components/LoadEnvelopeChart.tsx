@@ -13,11 +13,11 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
 }) => {
   const { robot, combinedFactor } = evaluation;
   const width = 420;
-  const height = 166;
-  const padL = 42;
+  const height = 154;
+  const padL = 40;
   const padR = 14;
   const padT = 16;
-  const padB = 30;
+  const padB = 26;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
@@ -30,7 +30,7 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
     400,
     Math.ceil((Math.max(robot.nominalCogLzMm * 2.4, actualLz * 1.25) + 50) / 100) * 100
   );
-  const maxMass = Math.max(robot.payloadKg * 1.16, factoredMass * 1.15, 10);
+  const maxMass = Math.max(robot.payloadKg * 1.18, factoredMass * 1.15, 10);
 
   const xScale = (lz: number) => padL + (Math.min(lz, maxLz) / maxLz) * plotW;
   const yScale = (m: number) => padT + plotH - (Math.min(m, maxMass) / maxMass) * plotH;
@@ -61,191 +61,195 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
 
   return (
     <div>
-      <div className="mb-2 flex items-baseline justify-between gap-2">
+      <div className="mb-1.5 flex items-baseline justify-between gap-2">
         <div>
-          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#374151]">
-            Load Envelope Curve
+          <h4 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
+            CRT LOAD ENVELOPE
           </h4>
-          <p className="font-mono text-[10px] text-[#6b7280]">
-            L<sub>r</sub> = {actualLr.toFixed(0)} mm · d₆ = {robot.d6OffsetMm} mm
+          <p className="font-mono text-[10px] text-[#9b968a]">
+            LR={actualLr.toFixed(0)}MM // D6={robot.d6OffsetMm}MM
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[10px] text-[#6b7280]">
+        <div className="flex items-center gap-3 font-mono text-[10px] text-[#c4beb1]">
           <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#2563eb]" /> Static
+            <span className="inline-block h-2 w-2 bg-[#36e636]" /> STAT
           </span>
           <span className="flex items-center gap-1">
             <span
-              className={`inline-block h-2 w-2 rotate-45 ${
-                passesCog ? 'bg-[#ea580c]' : 'bg-[#dc2626]'
+              className={`inline-block h-2 w-2 ${
+                passesCog ? 'bg-[#ffd452]' : 'bg-[#ff261c]'
               }`}
             />
-            {combinedFactor.toFixed(2)}×
+            {combinedFactor.toFixed(2)}X
           </span>
         </div>
       </div>
 
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="h-auto w-full select-none"
-        role="img"
-        aria-label="Robot Payload vs CoG Load Envelope Curve"
-      >
-        <defs>
-          <linearGradient id="tufteSafeGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0.01" />
-          </linearGradient>
-        </defs>
-
-        {/* Horizontal hairlines */}
-        {yTicks.map((val, idx) => {
-          const y = yScale(val);
-          return (
-            <g key={idx}>
-              <line
-                x1={padL}
-                y1={y}
-                x2={width - padR}
-                y2={y}
-                stroke="#eceef2"
-                strokeWidth="1"
-              />
-              <text
-                x={padL - 6}
-                y={y + 3}
-                textAnchor="end"
-                className="fill-[#6b7280] font-mono text-[9px]"
-              >
-                {val >= 100 ? Math.round(val) : val.toFixed(val < 10 ? 1 : 0)}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Vertical ticks */}
-        {xTicks.map((val, idx) => {
-          const x = xScale(val);
-          return (
-            <g key={idx}>
-              <line
-                x1={x}
-                y1={padT + plotH}
-                x2={x}
-                y2={padT + plotH + 4}
-                stroke="#d1d5db"
-                strokeWidth="1"
-              />
-              <text
-                x={x}
-                y={padT + plotH + 14}
-                textAnchor="middle"
-                className="fill-[#6b7280] font-mono text-[9px]"
-              >
-                {val}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Clean axis spines */}
-        <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#d1d5db" strokeWidth="1" />
-        <line
-          x1={padL}
-          y1={padT + plotH}
-          x2={width - padR}
-          y2={padT + plotH}
-          stroke="#d1d5db"
-          strokeWidth="1"
-        />
-
-        <text
-          x={padL + plotW / 2}
-          y={height - 3}
-          textAnchor="middle"
-          className="fill-[#6b7280] text-[9px] font-medium"
+      {/* 1997 Recessed Phobos Green-Phosphor CRT Monitor */}
+      <div className="doom-inset crt-scanlines relative overflow-hidden bg-[#060d06] p-1">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="h-auto w-full select-none"
+          role="img"
+          aria-label="Robot Payload vs CoG Load Envelope Curve"
         >
-          Axial CoG Offset Lz (mm)
-        </text>
-        <text
-          x={11}
-          y={padT + plotH / 2}
-          textAnchor="middle"
-          transform={`rotate(-90 11 ${padT + plotH / 2})`}
-          className="fill-[#6b7280] text-[9px] font-medium"
-        >
-          Mass (kg)
-        </text>
+          <defs>
+            <linearGradient id="doomNukageGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#33e633" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#146614" stopOpacity="0.04" />
+            </linearGradient>
+          </defs>
 
-        {/* Safe operating zone fill */}
-        <polygon points={areaPts.join(' ')} fill="url(#tufteSafeGrad)" />
+          {/* CRT Phosphor Grid */}
+          {yTicks.map((val, idx) => {
+            const y = yScale(val);
+            return (
+              <g key={idx}>
+                <line
+                  x1={padL}
+                  y1={y}
+                  x2={width - padR}
+                  y2={y}
+                  stroke="#133313"
+                  strokeWidth="1"
+                />
+                <text
+                  x={padL - 5}
+                  y={y + 3}
+                  textAnchor="end"
+                  className="fill-[#2ebd2e] font-mono text-[9px]"
+                >
+                  {val >= 100 ? Math.round(val) : val.toFixed(val < 10 ? 1 : 0)}
+                </text>
+              </g>
+            );
+          })}
 
-        {/* Centered (Lr=0) reference */}
-        {actualLr > 5 && (
-          <polyline
-            points={centeredPts.join(' ')}
-            fill="none"
-            stroke="#cbd5e1"
-            strokeWidth="1.2"
-            strokeDasharray="3 3"
+          {xTicks.map((val, idx) => {
+            const x = xScale(val);
+            return (
+              <g key={idx}>
+                <line
+                  x1={x}
+                  y1={padT}
+                  x2={x}
+                  y2={padT + plotH}
+                  stroke="#0e260e"
+                  strokeWidth="1"
+                />
+                <text
+                  x={x}
+                  y={padT + plotH + 12}
+                  textAnchor="middle"
+                  className="fill-[#2ebd2e] font-mono text-[9px]"
+                >
+                  {val}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Hard axes */}
+          <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#288028" strokeWidth="1.5" />
+          <line
+            x1={padL}
+            y1={padT + plotH}
+            x2={width - padR}
+            y2={padT + plotH}
+            stroke="#288028"
+            strokeWidth="1.5"
           />
-        )}
 
-        {/* Active curve */}
-        <polyline
-          points={actualLrPts.join(' ')}
-          fill="none"
-          stroke="#059669"
-          strokeWidth="1.8"
-        />
+          <text
+            x={padL + plotW / 2}
+            y={height - 2}
+            textAnchor="middle"
+            className="fill-[#36e636] font-mono text-[9px]"
+          >
+            AXIAL COG OFFSET LZ (MM)
+          </text>
+          <text
+            x={10}
+            y={padT + plotH / 2}
+            textAnchor="middle"
+            transform={`rotate(-90 10 ${padT + plotH / 2})`}
+            className="fill-[#36e636] font-mono text-[9px]"
+          >
+            KG
+          </text>
 
-        {/* Rated payload label */}
-        <text
-          x={width - padR}
-          y={yScale(robot.payloadKg) - 4}
-          textAnchor="end"
-          className="fill-[#047857] font-mono text-[9px] font-medium"
-        >
-          Max {robot.payloadKg} kg
-        </text>
+          {/* Safe zone nukage green fill */}
+          <polygon points={areaPts.join(' ')} fill="url(#doomNukageGrad)" />
 
-        {/* Drop-line & static->factored connector */}
-        <line
-          x1={staticX}
-          y1={padT + plotH}
-          x2={staticX}
-          y2={Math.min(staticY, factoredY)}
-          stroke="#ea580c"
-          strokeOpacity="0.3"
-          strokeDasharray="2 2"
-        />
-        <line
-          x1={staticX}
-          y1={staticY}
-          x2={staticX}
-          y2={factoredY}
-          stroke={passesCog ? '#ea580c' : '#dc2626'}
-          strokeWidth="1.8"
-        />
+          {actualLr > 5 && (
+            <polyline
+              points={centeredPts.join(' ')}
+              fill="none"
+              stroke="#1f5e1f"
+              strokeWidth="1.2"
+              strokeDasharray="4 3"
+            />
+          )}
 
-        {/* Static point */}
-        <circle
-          cx={staticX}
-          cy={staticY}
-          r="3.4"
-          fill="#2563eb"
-          stroke="#ffffff"
-          strokeWidth="1.2"
-        />
+          {/* Phosphor Safe Envelope Trace */}
+          <polyline
+            points={actualLrPts.join(' ')}
+            fill="none"
+            stroke="#36e636"
+            strokeWidth="2.2"
+          />
 
-        {/* Factored design point */}
-        <polygon
-          points={`${staticX},${factoredY - 4.8} ${staticX + 4.8},${factoredY} ${staticX},${factoredY + 4.8} ${staticX - 4.8},${factoredY}`}
-          fill={passesCog ? '#ea580c' : '#dc2626'}
-          stroke="#ffffff"
-          strokeWidth="1.2"
-        />
-      </svg>
+          <text
+            x={width - padR - 2}
+            y={yScale(robot.payloadKg) - 4}
+            textAnchor="end"
+            className="fill-[#36e636] font-mono text-[9px] font-bold"
+          >
+            LIMIT {robot.payloadKg} KG
+          </text>
+
+          {/* Crosshair Drop-line */}
+          <line
+            x1={staticX}
+            y1={padT + plotH}
+            x2={staticX}
+            y2={Math.min(staticY, factoredY)}
+            stroke="#e8261a"
+            strokeOpacity="0.6"
+            strokeDasharray="2 2"
+          />
+          <line
+            x1={staticX}
+            y1={staticY}
+            x2={staticX}
+            y2={factoredY}
+            stroke={passesCog ? '#ffd452' : '#ff261c'}
+            strokeWidth="2.2"
+          />
+
+          {/* Static square blip */}
+          <rect
+            x={staticX - 3}
+            y={staticY - 3}
+            width="6"
+            height="6"
+            fill="#36e636"
+            stroke="#060d06"
+            strokeWidth="1"
+          />
+
+          {/* Factored target blip */}
+          <rect
+            x={staticX - 4}
+            y={factoredY - 4}
+            width="8"
+            height="8"
+            fill={passesCog ? '#ffd452' : '#ff261c'}
+            stroke="#060d06"
+            strokeWidth="1.2"
+          />
+        </svg>
+      </div>
     </div>
   );
 };

@@ -30,27 +30,27 @@ const TensorMatrix: React.FC<{
   ] as const;
 
   return (
-    <div className="rounded-lg border border-[#e5e7eb] bg-white p-4">
-      <h4 className="text-[12px] font-semibold text-[#111315]">{title}</h4>
-      <p className="mt-0.5 text-[11px] text-[#6b7280]">{subtitle}</p>
-      <table className="mt-3 w-full font-mono text-[11.5px]">
+    <div className="doom-inset p-3.5">
+      <h4 className="font-pixel text-[10px] uppercase text-[#ffd452]">{title}</h4>
+      <p className="mt-0.5 font-mono text-[10.5px] text-[#8c887d]">{subtitle}</p>
+      <table className="mt-2.5 w-full font-mono text-[12px]">
         <thead>
-          <tr className="border-b border-[#eceef2] text-[#9ca3af]">
-            <th className="py-1.5 text-left font-normal">kg·m²</th>
-            <th className="py-1.5 text-right font-normal">X</th>
-            <th className="py-1.5 text-right font-normal">Y</th>
-            <th className="py-1.5 text-right font-normal">Z</th>
+          <tr className="border-b border-[#253625] text-[#2ebd2e]">
+            <th className="py-1 text-left">KG·M²</th>
+            <th className="py-1 text-right">X</th>
+            <th className="py-1 text-right">Y</th>
+            <th className="py-1 text-right">Z</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#f3f4f6]">
+        <tbody className="divide-y divide-[#162116]">
           {rows.map(([axis, a, b, c], rIdx) => (
             <tr key={axis}>
-              <td className="py-2 font-semibold text-[#6b7280]">{axis}</td>
+              <td className="py-1.5 font-bold text-[#ffd452]">{axis}</td>
               {[a, b, c].map((val, cIdx) => (
                 <td
                   key={cIdx}
-                  className={`py-2 text-right ${
-                    rIdx === cIdx ? 'font-semibold text-[#111315]' : 'text-[#6b7280]'
+                  className={`py-1.5 text-right ${
+                    rIdx === cIdx ? 'font-bold text-[#36e636]' : 'text-[#8c9e8c]'
                   }`}
                 >
                   {fmt(val)}
@@ -77,109 +77,98 @@ export const PhysicsAuditPanel: React.FC<PhysicsAuditPanelProps> = ({
   const wpMass = workpiece.enabled ? workpiece.massKg : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111315]/40 p-4 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4">
       <div
-        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#f8f9fb] shadow-[0_24px_64px_rgba(17,19,21,0.22)]"
+        className="doom-steel doom-bevel flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden shadow-[8px_8px_0_rgba(0,0,0,0.9)]"
         role="dialog"
         aria-modal="true"
         aria-label="Exact Inertia Tensor and Physics Audit"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#e5e7eb] bg-white px-5 py-3.5">
+        <div className="doom-hazard h-1.5 w-full" />
+        <div className="flex items-center justify-between border-b-2 border-[#121315] bg-[#1b1d20] px-4 py-3">
           <div>
-            <h3 className="font-display text-[15px] font-semibold text-[#111315]">
-              Exact Mass, Inertia Tensor &amp; Wrist Kinematics Audit
+            <h3 className="font-pixel text-[12px] uppercase doom-num-brass">
+              3X3 INERTIA TENSOR &amp; KINEMATICS AUDIT
             </h3>
-            <p className="text-[11.5px] text-[#6b7280]">
-              Closed-form Tonon tetrahedral polyhedral integration &amp; Steiner parallel-axis shift
+            <p className="font-mono text-[10.5px] text-[#36e636]">
+              TONON TETRAHEDRAL SOLVER // STEINER PARALLEL-AXIS SHIFT
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111315]"
+            className="doom-btn-blood p-1.5"
+            aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="space-y-4 overflow-y-auto p-5">
-          {/* 4 KPI Summary Strip */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg border border-[#e5e7eb] bg-white p-3">
-              <div className="text-[10px] font-medium uppercase tracking-wider text-[#6b7280]">
-                EOAT Mass
+        <div className="space-y-3.5 overflow-y-auto p-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="doom-inset p-2.5">
+              <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">EOAT MASS</div>
+              <div className="mt-1 font-pixel text-[14px] doom-num-red">
+                {massProps.eoatEffectiveMassKg.toFixed(2)} KG
               </div>
-              <div className="mt-1 font-mono text-[15px] font-semibold text-[#111315]">
-                {massProps.eoatEffectiveMassKg.toFixed(2)} kg
-              </div>
-              <div className="font-mono text-[10px] text-[#9ca3af]">
-                {massProps.eoatVolumeCm3.toFixed(0)} cm³
+              <div className="font-mono text-[10px] text-[#36e636]">
+                {massProps.eoatVolumeCm3.toFixed(0)} CM³
               </div>
             </div>
-            <div className="rounded-lg border border-[#e5e7eb] bg-white p-3">
-              <div className="text-[10px] font-medium uppercase tracking-wider text-[#6b7280]">
-                Part + Dress
+            <div className="doom-inset p-2.5">
+              <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">PART+DRESS</div>
+              <div className="mt-1 font-pixel text-[14px] doom-num-nukage">
+                {(wpMass + process.dresspackMassKg).toFixed(2)} KG
               </div>
-              <div className="mt-1 font-mono text-[15px] font-semibold text-[#111315]">
-                {(wpMass + process.dresspackMassKg).toFixed(2)} kg
-              </div>
-              <div className="font-mono text-[10px] text-[#9ca3af]">
-                {wpMass.toFixed(1)} + {process.dresspackMassKg.toFixed(1)} kg
+              <div className="font-mono text-[10px] text-[#9b968a]">
+                {wpMass.toFixed(1)} + {process.dresspackMassKg.toFixed(1)} KG
               </div>
             </div>
-            <div className="rounded-lg border border-[#e5e7eb] bg-white p-3">
-              <div className="text-[10px] font-medium uppercase tracking-wider text-[#6b7280]">
-                Flange CoG (X,Y,Z)
+            <div className="doom-inset p-2.5">
+              <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">COG (X,Y,Z)</div>
+              <div className="mt-1 font-mono text-[12px] font-bold text-[#ffd452]">
+                ({massProps.cogFlangeMm.map((v) => v.toFixed(0)).join(', ')}) MM
               </div>
-              <div className="mt-1 font-mono text-[12px] font-semibold text-[#111315]">
-                ({massProps.cogFlangeMm.map((v) => v.toFixed(0)).join(', ')}) mm
-              </div>
-              <div className="font-mono text-[10px] text-[#9ca3af]">
-                L<sub>r</sub> = {massProps.cogLrMm.toFixed(1)} mm
+              <div className="font-mono text-[10px] text-[#9b968a]">
+                LR = {massProps.cogLrMm.toFixed(1)} MM
               </div>
             </div>
-            <div className="rounded-lg border border-[#e5e7eb] bg-white p-3">
-              <div className="text-[10px] font-medium uppercase tracking-wider text-[#6b7280]">
-                Principal I₁ / I₂ / I₃
+            <div className="doom-inset p-2.5">
+              <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">PRINCIPAL I</div>
+              <div className="mt-1 font-mono text-[12px] font-bold text-[#ff4233]">
+                {massProps.principalInertias.map((v) => v.toFixed(2)).join('/')}
               </div>
-              <div className="mt-1 font-mono text-[12px] font-semibold text-[#111315]">
-                {massProps.principalInertias.map((v) => v.toFixed(2)).join(' / ')}
-              </div>
-              <div className="font-mono text-[10px] text-[#9ca3af]">kg·m² about CoM</div>
+              <div className="font-mono text-[10px] text-[#9b968a]">KG·M² @ COM</div>
             </div>
           </div>
 
-          {/* 3x3 Tensors */}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <TensorMatrix
-              title="Inertia Tensor About Combined CoM"
-              subtitle="EOAT CAD solids + workpiece + dresspack in Flange axes"
+              title="INERTIA ABOUT COMBINED COM"
+              subtitle="EOAT CAD SOLIDS + WORKPIECE + DRESSPACK"
               tensor={massProps.totalInertiaCom}
             />
             <TensorMatrix
-              title="Inertia Tensor About J6 Flange (Tool0)"
-              subtitle="Steiner parallel-axis shift to (0, 0, 0) mounting plane"
+              title="INERTIA ABOUT J6 FLANGE (TOOL0)"
+              subtitle="STEINER SHIFT TO (0,0,0) MOUNTING FACE"
               tensor={massProps.totalInertiaFlange}
             />
           </div>
 
-          {/* Active Robot Wrist Pivot Math */}
           {activeEval && (
-            <div className="rounded-lg border border-[#e5e7eb] bg-white p-4">
-              <div className="text-[12px] font-semibold text-[#111315]">
-                J5 Wrist Pivot Transfer — {activeEval.robot.oem} {activeEval.robot.model}
+            <div className="doom-inset p-3.5">
+              <div className="font-pixel text-[9.5px] uppercase text-[#ffd452]">
+                J5 WRIST PIVOT TRANSFER — {activeEval.robot.oem} {activeEval.robot.model}
               </div>
-              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <div className="rounded-md bg-[#f8f9fb] p-3 font-mono text-[11.5px]">
-                  <div className="text-[10px] text-[#6b7280]">
-                    Lever Arm from J5 Pivot (d₆ = {activeEval.robot.d6OffsetMm} mm)
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="border border-[#252a25] bg-[#0e120e] p-2.5 font-mono text-[11px]">
+                  <div className="text-[9.5px] text-[#8c9e8c]">
+                    LEVER ARM FROM J5 PIVOT (D6 = {activeEval.robot.d6OffsetMm} MM)
                   </div>
-                  <div className="mt-1 text-[#111315]">
-                    L<sub>J5</sub> = √(({massProps.cogLzMm.toFixed(1)} +{' '}
-                    {activeEval.robot.d6OffsetMm})² + {massProps.cogLrMm.toFixed(1)}²) ={' '}
-                    <strong className="text-[#ea580c]">
+                  <div className="mt-1 text-[#d8d2c5]">
+                    L_J5 = √(({massProps.cogLzMm.toFixed(1)} + {activeEval.robot.d6OffsetMm})² +{' '}
+                    {massProps.cogLrMm.toFixed(1)}²) ={' '}
+                    <strong className="text-[#ff4233]">
                       {Math.hypot(
                         Math.max(
                           Math.abs(massProps.cogLzMm + activeEval.robot.d6OffsetMm),
@@ -187,41 +176,36 @@ export const PhysicsAuditPanel: React.FC<PhysicsAuditPanelProps> = ({
                         ),
                         massProps.cogLrMm
                       ).toFixed(1)}{' '}
-                      mm
+                      MM
                     </strong>
                   </div>
                 </div>
-                <div className="rounded-md bg-[#f8f9fb] p-3 font-mono text-[11.5px]">
-                  <div className="text-[10px] text-[#6b7280]">
-                    Worst-Case 360° J6 Clocking Eigenvalue @ J5
+                <div className="border border-[#252a25] bg-[#0e120e] p-2.5 font-mono text-[11px]">
+                  <div className="text-[9.5px] text-[#8c9e8c]">
+                    WORST-CASE 360° J6 CLOCKING EIGENVALUE @ J5
                   </div>
-                  <div className="mt-1 text-[#111315]">
-                    I<sub>J5,max</sub> ={' '}
-                    <strong className="text-[#111315]">
-                      {activeEval.checks.j5Inertia.staticValue.toFixed(3)} kg·m²
+                  <div className="mt-1 text-[#d8d2c5]">
+                    I_J5,MAX ={' '}
+                    <strong className="text-[#36e636]">
+                      {activeEval.checks.j5Inertia.staticValue.toFixed(3)} KG·M²
                     </strong>{' '}
-                    <span className="text-[#6b7280]">
-                      (factored {activeEval.checks.j5Inertia.factoredValue.toFixed(3)})
-                    </span>
+                    (FACTORED {activeEval.checks.j5Inertia.factoredValue.toFixed(3)})
                   </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Methodology footer */}
-          <div className="flex items-start gap-2.5 rounded-lg border border-[#e5e7eb] bg-white p-3.5 text-[11.5px] leading-relaxed text-[#4b5563]">
+          <div className="doom-inset flex items-start gap-2.5 p-3 font-mono text-[11px] leading-relaxed text-[#a6a095]">
             {massProps.allPartsWatertight ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#36e636]" />
             ) : (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#d97706]" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ffd452]" />
             )}
             <p>
-              All triangle meshes are mean-vertex shifted prior to signed tetrahedral volume and
-              covariance integration, eliminating floating-point cancellation for CAD assemblies
-              authored in distant plant/vehicle coordinate systems. Always confirm final high-duty
-              cycle kinematics inside OEM tools (FANUC Payload Checker, ABB RobotLoad, KUKA.Load,
-              MotoSim).
+              ALL TRIANGLE MESHES ARE MEAN-VERTEX SHIFTED PRIOR TO SIGNED TETRAHEDRAL INTEGRATION
+              TO PREVENT FLOATING-POINT CANCELLATION IN VEHICLE/PLANT COORDINATES. CONFIRM FINAL
+              DUTY KINEMATICS IN OEM SOFTWARE (FANUC PAYLOAD CHECKER, ABB ROBOTLOAD, KUKA.LOAD).
             </p>
           </div>
         </div>

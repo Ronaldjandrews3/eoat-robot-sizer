@@ -10,12 +10,12 @@ export const ALL_OEMS: RobotOem[] = [
 ];
 
 export const OEM_COLORS: Record<RobotOem, string> = {
-  FANUC: '#d97706',
-  ABB: '#dc2626',
-  KUKA: '#ea580c',
-  Yaskawa: '#0284c7',
-  'Universal Robots': '#2563eb',
-  Kawasaki: '#059669',
+  FANUC: '#f5b800',
+  ABB: '#ef4444',
+  KUKA: '#ff551a',
+  Yaskawa: '#2aa7ff',
+  'Universal Robots': '#5ea3ff',
+  Kawasaki: '#34d369',
 };
 
 /**

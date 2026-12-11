@@ -28,125 +28,116 @@ export const RobotCompareModal: React.FC<RobotCompareModalProps> = ({
     highlightBest?: (evs: RobotEvaluation[]) => string | null;
   }> = [
     {
-      label: 'Peak Axis Load',
+      label: 'PEAK AXIS LOAD',
       render: (ev) => `${ev.maxUtilizationPct.toFixed(0)}% (${ev.governingAxis.label})`,
       highlightBest: (evs) =>
         evs.reduce((best, c) => (c.maxUtilizationPct < best.maxUtilizationPct ? c : best)).robot.id,
     },
+    { label: 'RATED PAYLOAD', render: (ev) => `${ev.robot.payloadKg} KG` },
     {
-      label: 'Rated Payload',
-      render: (ev) => `${ev.robot.payloadKg} kg`,
-    },
-    {
-      label: 'Max Reach',
-      render: (ev) => `${ev.robot.reachMm} mm`,
+      label: 'MAX REACH',
+      render: (ev) => `${ev.robot.reachMm} MM`,
       highlightBest: (evs) =>
         evs.reduce((best, c) => (c.robot.reachMm > best.robot.reachMm ? c : best)).robot.id,
     },
     {
-      label: 'Repeatability',
-      render: (ev) => `±${ev.robot.repeatabilityMm} mm`,
+      label: 'REPEATABILITY',
+      render: (ev) => `±${ev.robot.repeatabilityMm} MM`,
       highlightBest: (evs) =>
         evs.reduce((best, c) => (c.robot.repeatabilityMm < best.robot.repeatabilityMm ? c : best))
           .robot.id,
     },
     {
-      label: 'J5 Wrist Moment Util.',
+      label: 'J5 WRIST MOMENT',
       render: (ev) =>
-        `${ev.checks.j5Moment.utilizationPct.toFixed(0)}% (${ev.checks.j5Moment.limitValue} Nm max)`,
+        `${ev.checks.j5Moment.utilizationPct.toFixed(0)}% (${ev.checks.j5Moment.limitValue} NM)`,
     },
     {
-      label: 'J5 Wrist Inertia Util.',
+      label: 'J5 WRIST INERTIA',
       render: (ev) =>
-        `${ev.checks.j5Inertia.utilizationPct.toFixed(0)}% (${ev.checks.j5Inertia.limitValue} kg·m² max)`,
+        `${ev.checks.j5Inertia.utilizationPct.toFixed(0)}% (${ev.checks.j5Inertia.limitValue} KG·M²)`,
     },
     {
-      label: 'J6 Flange Inertia Util.',
+      label: 'J6 FLANGE INERTIA',
       render: (ev) =>
-        `${ev.checks.j6Inertia.utilizationPct.toFixed(0)}% (${ev.checks.j6Inertia.limitValue} kg·m² max)`,
+        `${ev.checks.j6Inertia.utilizationPct.toFixed(0)}% (${ev.checks.j6Inertia.limitValue} KG·M²)`,
     },
+    { label: 'WRIST OFFSET D6', render: (ev) => `${ev.robot.d6OffsetMm} MM` },
     {
-      label: 'Wrist Offset (d₆)',
-      render: (ev) => `${ev.robot.d6OffsetMm} mm`,
-    },
-    {
-      label: 'ISO 9409-1 Flange',
+      label: 'ISO 9409-1 FLANGE',
       render: (ev) => ev.robot.isoFlange.replace('ISO 9409-1-', 'ISO '),
     },
     {
-      label: 'Ingress / Cleanroom',
+      label: 'ARMOR / CLEANROOM',
       render: (ev) =>
-        `${ev.robot.ipRating}${ev.robot.cleanroomCapable ? ' · Cleanroom' : ''}`,
+        `${ev.robot.ipRating}${ev.robot.cleanroomCapable ? ' · CLEAN' : ''}`,
     },
     {
-      label: 'Robot Base Mass',
-      render: (ev) => `${ev.robot.robotMassKg} kg`,
+      label: 'ROBOT MASS',
+      render: (ev) => `${ev.robot.robotMassKg} KG`,
       highlightBest: (evs) =>
         evs.reduce((best, c) => (c.robot.robotMassKg < best.robot.robotMassKg ? c : best)).robot.id,
     },
-    {
-      label: 'Est. Budget Tier',
-      render: (ev) => ev.robot.priceTier,
-    },
+    { label: 'BUDGET TIER', render: (ev) => ev.robot.priceTier },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111315]/45 p-4 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4">
       <div
-        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-[0_24px_64px_rgba(17,19,21,0.22)]"
+        className="doom-steel doom-bevel flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden shadow-[8px_8px_0_rgba(0,0,0,0.9)]"
         role="dialog"
         aria-modal="true"
         aria-label="Cross-OEM Robot Comparison"
       >
-        <div className="flex items-center justify-between border-b border-[#e5e7eb] px-5 py-3.5">
+        <div className="doom-hazard h-1.5 w-full" />
+        <div className="flex items-center justify-between border-b-2 border-[#121315] bg-[#1b1d20] px-4 py-3">
           <div>
-            <h3 className="font-display text-[15px] font-semibold text-[#111315]">
-              Cross-OEM Side-by-Side Comparison
+            <h3 className="font-pixel text-[12px] uppercase doom-num-brass">
+              CROSS-OEM DEATHMATCH COMPARISON
             </h3>
-            <p className="text-[11.5px] text-[#6b7280]">
-              Top passing equivalents across manufacturers evaluated on your exact EOAT CAD
+            <p className="font-mono text-[10.5px] text-[#36e636]">
+              TOP PASSING EQUIVALENTS EVALUATED ON ACTIVE EOAT CAD
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1.5 text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#111315]"
-          >
+          <button type="button" onClick={onClose} className="doom-btn-blood p-1.5">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="overflow-auto">
+        <div className="overflow-auto p-3">
           {list.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#6b7280]">
-              No passing robots available to compare.
+            <div className="doom-inset p-8 text-center font-mono text-xs text-[#8c887d]">
+              NO PASSING UNITS AVAILABLE TO COMPARE.
             </div>
           ) : (
-            <table className="w-full border-collapse text-left text-[12px]">
+            <table className="doom-inset w-full border-collapse text-left font-mono text-[12px]">
               <thead>
-                <tr className="border-b border-[#e5e7eb] bg-[#fafbfc]">
-                  <th className="w-44 px-4 py-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#6b7280]">
-                    Specification
+                <tr className="border-b-2 border-[#2a2e33] bg-[#15171a]">
+                  <th className="w-44 px-3 py-2.5 font-pixel text-[8.5px] uppercase text-[#ffd452]">
+                    METRIC
                   </th>
                   {list.map((ev) => {
                     const isBest = ev.robot.id === recommendedId;
                     return (
-                      <th key={ev.robot.id} className="border-l border-[#eceef2] px-4 py-3 align-top">
+                      <th
+                        key={ev.robot.id}
+                        className="border-l-2 border-[#23262b] px-3 py-2.5 align-top"
+                      >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6b7280]">
+                          <div className="flex items-center gap-1.5 text-[10.5px] uppercase text-[#9b968a]">
                             <span
-                              className="h-2 w-2 rounded-full"
+                              className="h-2.5 w-2.5"
                               style={{ backgroundColor: OEM_COLORS[ev.robot.oem] }}
                             />
                             <span>{ev.robot.oem}</span>
                           </div>
                           {isBest && (
-                            <span className="rounded bg-[#111315] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-white">
-                              #1 Fit
+                            <span className="bg-[#b81e14] px-1.5 py-0.5 font-pixel text-[7.5px] text-[#fff3c4]">
+                              #1
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 font-display text-[14px] font-bold text-[#111315]">
+                        <div className="mt-1 font-pixel text-[12px] uppercase doom-num-brass">
                           {ev.robot.model}
                         </div>
                         <button
@@ -155,21 +146,21 @@ export const RobotCompareModal: React.FC<RobotCompareModalProps> = ({
                             onSelectRobot(ev.robot.id);
                             onClose();
                           }}
-                          className="mt-2 inline-flex items-center gap-1 rounded border border-[#d8dce3] bg-white px-2 py-0.5 text-[10.5px] font-medium text-[#111315] transition hover:border-[#111315]"
+                          className="doom-btn mt-2 inline-flex items-center gap-1 px-2 py-0.5 font-pixel text-[8px] uppercase text-[#36e636]"
                         >
-                          <Check className="h-3 w-3" /> Mount in 3D
+                          <Check className="h-3 w-3" /> MOUNT 3D
                         </button>
                       </th>
                     );
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f1f3f5]">
+              <tbody className="divide-y divide-[#1a1f1a]">
                 {rows.map((row) => {
                   const bestId = row.highlightBest ? row.highlightBest(list) : null;
                   return (
-                    <tr key={row.label} className="hover:bg-[#fafbfc]">
-                      <td className="px-4 py-2.5 text-[11.5px] font-medium text-[#4b5563]">
+                    <tr key={row.label} className="hover:bg-[#131813]">
+                      <td className="px-3 py-2 text-[11px] font-bold text-[#a6a095]">
                         {row.label}
                       </td>
                       {list.map((ev) => {
@@ -177,10 +168,10 @@ export const RobotCompareModal: React.FC<RobotCompareModalProps> = ({
                         return (
                           <td
                             key={ev.robot.id}
-                            className={`border-l border-[#f1f3f5] px-4 py-2.5 font-mono text-[11.5px] ${
+                            className={`border-l-2 border-[#1a1f1a] px-3 py-2 ${
                               isHighlighted
-                                ? 'bg-[#f0fdf4]/70 font-semibold text-[#047857]'
-                                : 'text-[#111315]'
+                                ? 'bg-[#102910] font-bold text-[#36e636]'
+                                : 'text-[#d8d2c5]'
                             }`}
                           >
                             {row.render(ev)}

@@ -2,20 +2,40 @@
 
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Space Grotesk', 'Inter', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-pixel: 'Silkscreen', 'Courier New', monospace;
+    --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+    --font-crt: 'VT323', monospace;
+
+    /* Authentic 1997 DOOM PLAYPAL Steel / Blood / Brass / Nukage palette */
+    --steel-hi: #686c70;
+    --steel-mid: #3a3d40;
+    --steel-base: #2a2c2e;
+    --steel-dark: #1d1f21;
+    --steel-lo: #0d0e0f;
+    --crt-bg: #070907;
+    --blood: #e02419;
+    --blood-hi: #ff4233;
+    --brass: #e6ad20;
+    --brass-hi: #ffd452;
+    --nukage: #33e033;
+    --bone: #d8d2c5;
+  }
+
+  * {
+    border-radius: 0px !important;
   }
 
   body {
-    font-family: var(--font-sans);
-    background-color: #f7f8fa;
-    color: #111315;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: var(--font-mono);
+    background-color: #141517;
+    color: #d8d2c5;
+    color-scheme: dark;
   }
 
+  .font-pixel,
   .font-display {
-    font-family: var(--font-display);
+    font-family: var(--font-pixel);
+    letter-spacing: -0.02em;
   }
 
   .font-mono,
@@ -23,51 +43,262 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  .font-crt {
+    font-family: var(--font-crt);
+  }
 }
 
-/* Precision hair-thin scrollbars */
+/* Classic 1997 DOOM STBAR riveted steel texture */
+.doom-steel {
+  background-color: #2c2e31;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.28) 1px, transparent 0),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      rgba(0, 0, 0, 0.05) 2px,
+      rgba(0, 0, 0, 0.05) 4px
+    );
+  background-size: 6px 6px, 6px 6px, 4px 4px;
+  background-position: 0 0, 3px 3px, 0 0;
+}
+
+.doom-steel-dark {
+  background-color: #1f2124;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 0);
+  background-size: 6px 6px;
+  background-position: 0 0, 3px 3px;
+}
+
+/* Chunky 1997 3D Chisel Bevels (Raised Steel Plate) */
+.doom-bevel {
+  border-top: 2px solid #5e6369;
+  border-left: 2px solid #53585e;
+  border-right: 2px solid #121315;
+  border-bottom: 2px solid #0e0f11;
+}
+
+/* Sunken CRT / Recessed Steel Well */
+.doom-inset {
+  background-color: #090b0a;
+  border-top: 2px solid #0b0c0d;
+  border-left: 2px solid #0e1012;
+  border-right: 2px solid #494e54;
+  border-bottom: 2px solid #52575e;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+/* Chunky Physical 1997 UAC Console Push-Button */
+.doom-btn {
+  background-color: #36393e;
+  color: #dfd9cb;
+  border-top: 2px solid #6b7077;
+  border-left: 2px solid #5c6168;
+  border-right: 2px solid #141618;
+  border-bottom: 2px solid #0e1012;
+  text-shadow: 1px 1px 0 #000000;
+  cursor: pointer;
+  transition: background-color 60ms linear;
+}
+
+.doom-btn:hover:not(:disabled) {
+  background-color: #44484f;
+  color: #ffffff;
+}
+
+.doom-btn:active:not(:disabled),
+.doom-btn-active {
+  background-color: #212326;
+  color: #ffd452;
+  border-top: 2px solid #0e1012;
+  border-left: 2px solid #141618;
+  border-right: 2px solid #5c6168;
+  border-bottom: 2px solid #6b7077;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+/* Blood-Red Primary Action Switch (DOOM Big Red Trigger) */
+.doom-btn-blood {
+  background-color: #9e1b12;
+  color: #ffe9b8;
+  border-top: 2px solid #eb4b3b;
+  border-left: 2px solid #d1382a;
+  border-right: 2px solid #3d0905;
+  border-bottom: 2px solid #2b0603;
+  text-shadow: 1px 1px 0 #000000;
+  cursor: pointer;
+}
+
+.doom-btn-blood:hover:not(:disabled) {
+  background-color: #bd2116;
+  color: #ffffff;
+}
+
+.doom-btn-blood:active:not(:disabled) {
+  background-color: #78130c;
+  border-top: 2px solid #2b0603;
+  border-left: 2px solid #3d0905;
+  border-right: 2px solid #d1382a;
+  border-bottom: 2px solid #eb4b3b;
+}
+
+/* Brass / Hazard Trigger Button */
+.doom-btn-brass {
+  background-color: #9c6f11;
+  color: #fff6d6;
+  border-top: 2px solid #f0c048;
+  border-left: 2px solid #d9a734;
+  border-right: 2px solid #3d2a04;
+  border-bottom: 2px solid #2b1d02;
+  text-shadow: 1px 1px 0 #000000;
+  cursor: pointer;
+}
+
+.doom-btn-brass:hover:not(:disabled) {
+  background-color: #b88416;
+  color: #ffffff;
+}
+
+/* Classic DOOM Big Red Status Bar Number Text Shadow */
+.doom-num-red {
+  color: #e8261a;
+  text-shadow:
+    2px 2px 0 #000000,
+    -1px -1px 0 #520905;
+}
+
+.doom-num-brass {
+  color: #f0b829;
+  text-shadow:
+    2px 2px 0 #000000,
+    -1px -1px 0 #4d3505;
+}
+
+.doom-num-nukage {
+  color: #36e636;
+  text-shadow:
+    2px 2px 0 #000000,
+    0 0 8px rgba(54, 230, 54, 0.35);
+}
+
+.doom-shadow {
+  text-shadow: 1px 1px 0 #000000;
+}
+
+/* Heavy UAC Yellow/Black Caution Hazard Strip */
+.doom-hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #c28d13 0px,
+    #c28d13 8px,
+    #18191b 8px,
+    #18191b 16px
+  );
+}
+
+/* 1997 CRT Scanlines */
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.28) 0px,
+    rgba(0, 0, 0, 0.28) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Chunky 1997 Steel Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #141517;
+  border-left: 1px solid #090a0b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d8df;
-  border-radius: 999px;
+  background: #3d4147;
+  border-top: 2px solid #686d75;
+  border-left: 2px solid #595e66;
+  border-right: 2px solid #141618;
+  border-bottom: 2px solid #101214;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #aeb6c2;
+  background: #9e1b12;
 }
 
-/* Refined minimalist range slider */
+/* Chunky Recessed 1997 Select Box */
+select.doom-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpolygon points='2,4 10,4 6,9' fill='%23e6ad20'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  padding-right: 24px;
+}
+
+/* Chunky 1997 Hardware Slider */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  border-radius: 999px;
-  background: #e2e5ea;
+  height: 8px;
+  background: #090b0a;
+  border-top: 2px solid #070809;
+  border-left: 2px solid #0a0b0d;
+  border-right: 1px solid #494e54;
+  border-bottom: 1px solid #52575e;
   outline: none;
 }
 
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: #111315;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  width: 12px;
+  height: 18px;
+  background: #b82318;
+  border-top: 2px solid #ff6454;
+  border-left: 2px solid #e03c2e;
+  border-right: 2px solid #3a0805;
+  border-bottom: 2px solid #260503;
   cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
 input[type='range']::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
-  background: #ea580c;
+  background: #d92b1e;
+}
+
+/* Chunky 1997 Toggle Checkbox */
+input[type='checkbox'].doom-check {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  background-color: #090b0a;
+  border-top: 2px solid #070809;
+  border-left: 2px solid #0c0d0f;
+  border-right: 2px solid #4f545c;
+  border-bottom: 2px solid #5a6068;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+input[type='checkbox'].doom-check:checked {
+  background-color: #162e16;
+}
+
+input[type='checkbox'].doom-check:checked::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background-color: #36e636;
+  box-shadow: 0 0 5px #36e636;
 }

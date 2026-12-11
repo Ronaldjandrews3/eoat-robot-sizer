@@ -295,7 +295,7 @@ export const App: React.FC = () => {
   }, [model]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f7f8fa] text-[#111315] lg:h-screen lg:overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-[#141517] text-[#d8d2c5] lg:h-screen lg:overflow-hidden">
       <Header
         model={model}
         unit={unit}
@@ -308,34 +308,28 @@ export const App: React.FC = () => {
         onDownloadSampleStl={handleDownloadSampleStl}
       />
 
-      {/* Full-Bleed 3-Pane Architectural CAD Workbench */}
+      {/* 1997 DOOM / UAC 3-Bay Steel Console Workbench */}
       <main className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
-        {/* Left Inspector Rail */}
-        <aside className="order-2 flex w-full shrink-0 flex-col border-t border-[#e5e7eb] bg-white lg:order-1 lg:w-[290px] lg:border-r lg:border-t-0 xl:w-[312px]">
-          <div className="flex shrink-0 border-b border-[#e5e7eb] px-4">
+        {/* Left Riveted Steel Console */}
+        <aside className="doom-steel-dark doom-bevel order-2 flex w-full shrink-0 flex-col lg:order-1 lg:w-[296px] xl:w-[318px]">
+          <div className="doom-steel grid shrink-0 grid-cols-2 gap-1 border-b-2 border-[#101214] p-1.5">
             {(
               [
-                { id: 'tooling', label: 'Tooling & CAD' },
-                { id: 'cell', label: 'Payload & Cell' },
+                { id: 'tooling', label: 'EOAT / CAD' },
+                { id: 'cell', label: 'PART / CELL' },
               ] as const
-            ).map((t) => {
-              const active = leftTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setLeftTab(t.id)}
-                  className={`relative mr-5 py-3 text-[12px] font-semibold transition ${
-                    active ? 'text-[#111315]' : 'text-[#6b7280] hover:text-[#111315]'
-                  }`}
-                >
-                  {t.label}
-                  {active && (
-                    <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#111315]" />
-                  )}
-                </button>
-              );
-            })}
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setLeftTab(t.id)}
+                className={`py-1.5 font-pixel text-[9px] uppercase ${
+                  leftTab === t.id ? 'doom-btn-active' : 'doom-btn'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
 
           <div className="flex-1 overflow-y-auto">
@@ -370,15 +364,15 @@ export const App: React.FC = () => {
           </div>
         </aside>
 
-        {/* Center Expansive 3D Robot Cell & CAD Studio Canvas */}
-        <section className="order-1 flex min-w-0 flex-1 flex-col lg:order-2">
+        {/* Center Phobos Hangar 3D Viewport + Classic DOOM STBAR */}
+        <section className="order-1 flex min-w-0 flex-1 flex-col border-x-2 border-[#0e0f10] lg:order-2">
           <CadViewport
             model={model}
             unit={unit}
             flangeFrame={flangeFrame}
             workpiece={workpiece}
             massProps={massProps}
-            activeRobot={activeEval?.robot ?? null}
+            activeEval={activeEval}
             highlightedPartId={highlightedPartId}
             pickFaceMode={pickFaceMode}
             isLoading={isLoading}
@@ -391,8 +385,8 @@ export const App: React.FC = () => {
           />
         </section>
 
-        {/* Right Exact Robot Verdict & Sizing Panel */}
-        <aside className="order-3 w-full shrink-0 border-t border-[#e5e7eb] bg-white lg:w-[376px] lg:border-l lg:border-t-0 xl:w-[416px]">
+        {/* Right Tactical Robot Sizing Console */}
+        <aside className="doom-bevel order-3 w-full shrink-0 lg:w-[392px] xl:w-[430px]">
           <RobotRecommendation
             sizing={sizing}
             massProps={massProps}
@@ -405,7 +399,6 @@ export const App: React.FC = () => {
         </aside>
       </main>
 
-      {/* On-Demand 3x3 Inertia Tensor & Kinematics Audit Sheet */}
       <PhysicsAuditPanel
         open={physicsModalOpen}
         massProps={massProps}
@@ -415,7 +408,6 @@ export const App: React.FC = () => {
         onClose={() => setPhysicsModalOpen(false)}
       />
 
-      {/* Side-by-Side Cross-OEM Robot Comparison Matrix */}
       <RobotCompareModal
         open={compareModalOpen}
         candidates={sizing.bestPerOem}
