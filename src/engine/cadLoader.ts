@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
 import { DEFAULT_MATERIAL_ID } from '../data/materials';
+import { assertCadFileSize, assertGltfIsSelfContained, blockExternalUrl } from './fileSafety';
 import type { CadFormat, CadPart, CadUnit, LoadedCadModel, Vec3 } from '../types/cad';
 
 interface OcctMesh {
@@ -264,6 +265,7 @@ export async function loadCadFile(file: File): Promise<LoadedCadModel> {
   }
 
   const baseName = file.name.replace(/\.[^.]+$/, '');
+  assertCadFileSize(file.size, file.name);
   const buffer = await file.arrayBuffer();
   let parts: CadPart[] = [];
   let defaultUnit: CadUnit = 'mm';
@@ -326,7 +328,10 @@ export async function loadCadFile(file: File): Promise<LoadedCadModel> {
     defaultUnit = 'mm';
     unitConfidence = 'exact';
   } else if (format === 'glb' || format === 'gltf') {
-    const loader = new GLTFLoader();
+    assertGltfIsSelfContained(buffer, format);
+    const manager = new THREE.LoadingManager();
+    manager.setURLModifier(blockExternalUrl);
+    const loader = new GLTFLoader(manager);
     const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => {
       loader.parse(
         buffer,

@@ -35,3 +35,9 @@ Open `http://localhost:5173` in your browser, drag-and-drop any EOAT `.STEP` / `
 npm test       # Runs physics, robot sizing, and OpenCASCADE STEP integration tests
 npm run build  # TypeScript check + production Vite build
 ```
+
+## Security Notes
+
+- CAD files are parsed entirely in the browser and never uploaded. Files over 200 MB are refused.
+- `.gltf` / `.glb` files must be self-contained: links to external buffers or textures are refused, so opening a model never makes the browser fetch an address chosen by whoever made the file.
+- `vercel.json` sets a Content Security Policy and other security headers for Vercel deployments. If you host elsewhere, copy those headers into that host's configuration.
