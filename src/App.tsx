@@ -390,6 +390,8 @@ export const App: React.FC = () => {
           <RobotRecommendation
             sizing={sizing}
             massProps={massProps}
+            workpiece={workpiece}
+            process={process}
             opportunities={opportunities}
             inspectedRobotId={inspectedRobotId}
             onSelectRobot={setInspectedRobotId}

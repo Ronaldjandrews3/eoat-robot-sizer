@@ -13,14 +13,19 @@ import type { OptimizationOpportunity } from '../engine/robotSizer';
 import type {
   AssemblyMassProperties,
   AxisUtilization,
+  ProcessConfig,
   RobotEvaluation,
   SizingSummary,
+  WorkpieceConfig,
 } from '../types/cad';
 import { LoadEnvelopeChart } from './LoadEnvelopeChart';
+import { OffsetStudyDialog } from './OffsetStudyDialog';
 
 interface RobotRecommendationProps {
   sizing: SizingSummary;
   massProps: AssemblyMassProperties;
+  workpiece: WorkpieceConfig;
+  process: ProcessConfig;
   opportunities: OptimizationOpportunity[];
   inspectedRobotId: string | null;
   onSelectRobot: (robotId: string | null) => void;
@@ -103,6 +108,8 @@ const DoomAxisBar: React.FC<{
 export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
   sizing,
   massProps,
+  workpiece,
+  process,
   opportunities,
   inspectedRobotId,
   onSelectRobot,
@@ -244,6 +251,13 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
                 </div>
               </div>
             </div>
+
+            <OffsetStudyDialog
+              robot={activeEval.robot}
+              massProps={massProps}
+              process={process}
+              workpiece={workpiece}
+            />
 
             {/* Wrist Inertia / Moment Warning Box */}
             {sizing.inertiaOrMomentTrap.triggered && isRecommended && (
