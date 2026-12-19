@@ -812,6 +812,36 @@ export function computeAssemblyMassProperties(
     size: [(maxX - minX) * 1000, (maxY - minY) * 1000, (maxZ - minZ) * 1000] as Vec3,
   };
 
+  return combinePayload({
+    eoatVolumeCm3: eoatVolumeM3 * 1e6,
+    eoatComputedMassKg,
+    eoatEffectiveMassKg,
+    eoatComFlangeM,
+    eoatInertiaComFlange: scaledEoatInertiaCom,
+    massScaleRatio,
+    flangeBoundsMm,
+    estimatedMountDiaMm: Math.round(maxMountRadiusM * 2000),
+    allPartsWatertight,
+    anyShellFallback,
+    partSummaries,
+  }, workpiece, process);
+}
+
+// Mesh integration is independent of part placement. A load study can reuse this
+// subset for every sample, even when the CAD assembly has millions of triangles.
+type ToolProperties = Pick<AssemblyMassProperties,
+  | 'eoatVolumeCm3' | 'eoatComputedMassKg' | 'eoatEffectiveMassKg'
+  | 'eoatComFlangeM' | 'eoatInertiaComFlange' | 'massScaleRatio'
+  | 'flangeBoundsMm' | 'estimatedMountDiaMm' | 'allPartsWatertight'
+  | 'anyShellFallback' | 'partSummaries'
+>;
+
+export function combinePayload(
+  tool: ToolProperties,
+  workpiece: WorkpieceConfig,
+  process: Pick<ProcessConfig, 'dresspackMassKg' | 'dresspackCogLzMm'>
+): AssemblyMassProperties {
+  const { flangeBoundsMm, eoatEffectiveMassKg, eoatComFlangeM } = tool;
   const resolvedWorkpieceComMm: Vec3 = workpiece.autoPlaceAtTip
     ? [
         (flangeBoundsMm.min[0] + flangeBoundsMm.max[0]) * 0.5,
@@ -826,7 +856,7 @@ export function computeAssemblyMassProperties(
     items.push({
       mass: eoatEffectiveMassKg,
       com: eoatComFlangeM,
-      inertiaCom: scaledEoatInertiaCom,
+      inertiaCom: tool.eoatInertiaComFlange,
     });
   }
   if (workpiece.enabled && workpiece.massKg > 0) {
@@ -900,12 +930,7 @@ export function computeAssemblyMassProperties(
   const cogLrMm = Math.hypot(cogFlangeMm[0], cogFlangeMm[1]);
 
   return {
-    eoatVolumeCm3: eoatVolumeM3 * 1e6,
-    eoatComputedMassKg,
-    eoatEffectiveMassKg,
-    eoatComFlangeM,
-    eoatInertiaComFlange: scaledEoatInertiaCom,
-    massScaleRatio,
+    ...tool,
     totalMassKg,
     totalComFlangeM,
     cogLzMm,
@@ -914,11 +939,6 @@ export function computeAssemblyMassProperties(
     totalInertiaCom,
     totalInertiaFlange,
     principalInertias,
-    flangeBoundsMm,
-    estimatedMountDiaMm: Math.round(maxMountRadiusM * 2000),
-    allPartsWatertight,
-    anyShellFallback,
-    partSummaries,
     resolvedWorkpieceComMm,
   };
 }

@@ -605,9 +605,9 @@ function createLongReachBinPickerModel(): LoadedCadModel {
 export const SAMPLE_EOATS: SampleEoatDefinition[] = [
   {
     id: 'sample-vacuum-palletizer',
-    label: 'Dual-Zone Vacuum Palletizer (1.18 m)',
+    label: 'Dual-Zone Vacuum Palletizer (1.72 m)',
     shortTag: 'Inertia Trap',
-    tagline: 'Wide extrusion frame + 8 cups → J5/J6 inertia forces 120–165 kg robot',
+    tagline: 'Move the same load off center and compare J6 inertia with payload.',
     build: createVacuumPalletizerModel,
   },
   {
