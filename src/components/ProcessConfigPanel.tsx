@@ -48,19 +48,17 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
   };
 
   return (
-    <div className="divide-y-2 divide-[#141618]">
+    <div className="divide-y divide-line">
       {/* Section 1: Carried Workpiece */}
       <section className="space-y-2.5 p-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
-            CARRIED WORKPIECE
-          </h3>
-          <label className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] uppercase text-[#d8d2c5]">
+          <h3 className="section-title">Carried workpiece</h3>
+          <label className="flex cursor-pointer items-center gap-1.5 font-mono text-xs uppercase text-ink">
             <input
               type="checkbox"
               checked={workpiece.enabled}
               onChange={(e) => onUpdateWorkpiece({ enabled: e.target.checked })}
-              className="doom-check"
+              className="toggle"
             />
             <span>ACTIVE</span>
           </label>
@@ -73,7 +71,7 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
         >
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="font-mono text-[10px] uppercase text-[#b5afa2]">MASS (KG)</span>
+              <span className="font-mono text-xs uppercase text-muted">MASS (KG)</span>
               <input
                 type="number"
                 min={0}
@@ -82,22 +80,26 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                 onChange={(e) =>
                   onUpdateWorkpiece({ massKg: Math.max(0, Number(e.target.value) || 0) })
                 }
-                className="doom-inset mt-0.5 w-full px-2 py-1.5 font-mono text-[12.5px] font-bold text-[#36e636] focus:outline-none"
+                className="field mt-0.5 w-full px-2 py-1.5 font-mono text-[12.5px] font-bold text-ink"
               />
             </label>
 
             <label className="block">
-              <span className="font-mono text-[10px] uppercase text-[#b5afa2]">SHAPE</span>
+              <span className="font-mono text-xs uppercase text-muted">SHAPE</span>
               <select
                 value={workpiece.shape}
-                onChange={(e) =>
-                  onUpdateWorkpiece({ shape: e.target.value as WorkpieceShape })
-                }
-                className="doom-select doom-inset mt-0.5 w-full px-2 py-1.5 font-mono text-[11.5px] text-[#ffd452] focus:outline-none"
+                onChange={(e) => onUpdateWorkpiece({ shape: e.target.value as WorkpieceShape })}
+                className="control field mt-0.5 w-full px-2 py-1.5 font-mono text-xs text-ink"
               >
-                <option value="box" className="bg-[#141618]">BOX / CASE</option>
-                <option value="cylinder" className="bg-[#141618]">CYLINDER</option>
-                <option value="point" className="bg-[#141618]">POINT MASS</option>
+                <option value="box" className="bg-white">
+                  BOX / CASE
+                </option>
+                <option value="cylinder" className="bg-white">
+                  CYLINDER
+                </option>
+                <option value="point" className="bg-white">
+                  POINT MASS
+                </option>
               </select>
             </label>
           </div>
@@ -110,7 +112,7 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                 'HGT Z',
               ].map((lbl, idx) => (
                 <label key={lbl} className="block">
-                  <span className="font-mono text-[9.5px] text-[#9b968a]">{lbl} MM</span>
+                  <span className="font-mono text-[11px] text-muted">{lbl} MM</span>
                   <input
                     type="number"
                     min={1}
@@ -124,14 +126,14 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                       if (workpiece.shape === 'cylinder' && idx === 0) next[1] = v;
                       onUpdateWorkpiece({ dimensionsMm: next });
                     }}
-                    className="doom-inset mt-0.5 w-full px-1.5 py-1 font-mono text-[11.5px] text-[#36e636] disabled:opacity-35 focus:outline-none"
+                    className="field mt-0.5 w-full px-1.5 py-1 font-mono text-xs text-ink disabled:opacity-35"
                   />
                 </label>
               ))}
             </div>
           )}
 
-          <label className="doom-inset flex cursor-pointer items-center justify-between px-2.5 py-1.5 font-mono text-[11px] uppercase text-[#d8d2c5]">
+          <label className="field flex cursor-pointer items-center justify-between px-2.5 py-1.5 font-mono text-xs uppercase text-ink">
             <span>AUTO-SNAP AT EOAT TIP</span>
             <input
               type="checkbox"
@@ -142,7 +144,7 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                   offsetFromFlangeMm: [...massProps.resolvedWorkpieceComMm],
                 })
               }
-              className="doom-check"
+              className="toggle"
             />
           </label>
 
@@ -150,7 +152,7 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
             <div className="grid grid-cols-3 gap-1.5">
               {(['X', 'Y', 'Z'] as const).map((axis, idx) => (
                 <label key={axis} className="block">
-                  <span className="font-mono text-[9.5px] text-[#9b968a]">GRASP {axis}</span>
+                  <span className="font-mono text-[11px] text-muted">GRASP {axis}</span>
                   <input
                     type="number"
                     step={10}
@@ -160,7 +162,7 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                       next[idx] = Number(e.target.value) || 0;
                       onUpdateWorkpiece({ offsetFromFlangeMm: next });
                     }}
-                    className="doom-inset mt-0.5 w-full px-1.5 py-1 font-mono text-[11.5px] text-[#36e636] focus:outline-none"
+                    className="field mt-0.5 w-full px-1.5 py-1 font-mono text-xs text-ink"
                   />
                 </label>
               ))}
@@ -169,9 +171,7 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
 
           <div className="grid grid-cols-2 gap-2 pt-0.5">
             <label className="block">
-              <span className="font-mono text-[9.5px] uppercase text-[#9b968a]">
-                DRESSPACK (KG)
-              </span>
+              <span className="font-mono text-[11px] uppercase text-muted">DRESSPACK (KG)</span>
               <input
                 type="number"
                 min={0}
@@ -182,21 +182,17 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                     dresspackMassKg: Math.max(0, Number(e.target.value) || 0),
                   })
                 }
-                className="doom-inset mt-0.5 w-full px-2 py-1 font-mono text-[11.5px] text-[#ffd452] focus:outline-none"
+                className="field mt-0.5 w-full px-2 py-1 font-mono text-xs text-ink"
               />
             </label>
             <label className="block">
-              <span className="font-mono text-[9.5px] uppercase text-[#9b968a]">
-                DRESS LZ (MM)
-              </span>
+              <span className="font-mono text-[11px] uppercase text-muted">DRESS LZ (MM)</span>
               <input
                 type="number"
                 step={10}
                 value={process.dresspackCogLzMm}
-                onChange={(e) =>
-                  onUpdateProcess({ dresspackCogLzMm: Number(e.target.value) || 0 })
-                }
-                className="doom-inset mt-0.5 w-full px-2 py-1 font-mono text-[11.5px] text-[#ffd452] focus:outline-none"
+                onChange={(e) => onUpdateProcess({ dresspackCogLzMm: Number(e.target.value) || 0 })}
+                className="field mt-0.5 w-full px-2 py-1 font-mono text-xs text-ink"
               />
             </label>
           </div>
@@ -205,13 +201,11 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
 
       {/* Section 2: Reach, Dynamics & Safety */}
       <section className="space-y-2.5 p-3">
-        <h3 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
-          REACH &amp; MOTION DUTY
-        </h3>
+        <h3 className="section-title">Reach &amp; motion</h3>
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="font-mono text-[10px] uppercase text-[#b5afa2]">MIN REACH (MM)</span>
+            <span className="font-mono text-xs uppercase text-muted">MIN REACH (MM)</span>
             <input
               type="number"
               min={300}
@@ -223,32 +217,29 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                   requiredReachMm: Math.max(0, Number(e.target.value) || 0),
                 })
               }
-              className="doom-inset mt-0.5 w-full px-2 py-1.5 font-mono text-[12px] text-[#36e636] focus:outline-none"
+              className="field mt-0.5 w-full px-2 py-1.5 font-mono text-xs text-ink"
             />
           </label>
 
           <label className="block">
-            <span className="font-mono text-[10px] uppercase text-[#b5afa2]">REPEATABILITY</span>
+            <span className="font-mono text-xs uppercase text-muted">REPEATABILITY</span>
             <select
               value={process.requiredRepeatabilityMm}
-              onChange={(e) =>
-                onUpdateProcess({ requiredRepeatabilityMm: Number(e.target.value) })
-              }
-              className="doom-select doom-inset mt-0.5 w-full px-2 py-1.5 font-mono text-[11.5px] text-[#ffd452] focus:outline-none"
+              onChange={(e) => onUpdateProcess({ requiredRepeatabilityMm: Number(e.target.value) })}
+              className="control field mt-0.5 w-full px-2 py-1.5 font-mono text-xs text-ink"
             >
-              <option value={0.02} className="bg-[#141618]">±0.02 MM</option>
-              <option value={0.04} className="bg-[#141618]">±0.04 MM</option>
-              <option value={0.06} className="bg-[#141618]">±0.06 MM</option>
-              <option value={0.1} className="bg-[#141618]">±0.10 MM</option>
-              <option value={0.25} className="bg-[#141618]">±0.25 MM</option>
+              {/* Include every built-in preset so the displayed value matches the calculation. */}
+              {[0.02, 0.04, 0.05, 0.06, 0.08, 0.1, 0.2, 0.25].map((mm) => (
+                <option key={mm} value={mm}>
+                  ±{mm.toFixed(2)} mm
+                </option>
+              ))}
             </select>
           </label>
         </div>
 
         <div>
-          <span className="font-mono text-[10px] uppercase text-[#b5afa2]">
-            SKILL / ACCEL DUTY LEVEL
-          </span>
+          <span className="font-mono text-xs uppercase text-muted">Acceleration profile</span>
           <div className="mt-1 grid grid-cols-2 gap-1">
             {(Object.keys(DYNAMIC_PROFILE_CONFIG) as DynamicProfile[]).map((key) => {
               const cfg = DYNAMIC_PROFILE_CONFIG[key];
@@ -257,14 +248,15 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                 <button
                   key={key}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onUpdateProcess({ dynamicProfile: key })}
                   title={cfg.description}
-                  className={`flex items-center justify-between px-2 py-1.5 font-pixel text-[8px] uppercase ${
-                    active ? 'doom-btn-blood' : 'doom-btn'
+                  className={`flex items-center justify-between px-2 py-1.5 label text-[11px] uppercase ${
+                    active ? 'primary' : 'btn'
                   }`}
                 >
                   <span className="truncate">{cfg.label.split(' ')[0]}</span>
-                  <span className="font-mono text-[10px]">{cfg.factor.toFixed(2)}X</span>
+                  <span className="font-mono text-xs">{cfg.factor.toFixed(2)}X</span>
                 </button>
               );
             })}
@@ -272,12 +264,13 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
         </div>
 
         <div>
-          <div className="flex items-center justify-between font-mono text-[11px] uppercase">
-            <span className="text-[#b5afa2]">SAFETY MARGIN</span>
-            <span className="font-bold text-[#ffd452]">+{process.safetyMarginPct}%</span>
+          <div className="flex items-center justify-between font-mono text-xs uppercase">
+            <span className="text-muted">SAFETY MARGIN</span>
+            <span className="font-bold text-ink">+{process.safetyMarginPct}%</span>
           </div>
           <input
             type="range"
+            aria-label="Safety margin"
             min={0}
             max={40}
             step={5}
@@ -290,21 +283,17 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
 
       {/* Section 3: Environment, Cobot & OEM Filters */}
       <section className="space-y-2.5 p-3">
-        <h3 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
-          CELL FILTERS &amp; OEMS
-        </h3>
+        <h3 className="section-title">Cell filters &amp; OEMs</h3>
 
         <label className="block">
-          <span className="font-mono text-[10px] uppercase text-[#b5afa2]">MISSION / APP</span>
+          <span className="font-mono text-xs uppercase text-muted">Application</span>
           <select
             value={process.application}
-            onChange={(e) =>
-              onUpdateProcess({ application: e.target.value as ApplicationType })
-            }
-            className="doom-select doom-inset mt-0.5 w-full px-2 py-1.5 font-mono text-[11.5px] text-[#ffd452] focus:outline-none"
+            onChange={(e) => onUpdateProcess({ application: e.target.value as ApplicationType })}
+            className="control field mt-0.5 w-full px-2 py-1.5 font-mono text-xs text-ink"
           >
             {APPLICATIONS.map((a) => (
-              <option key={a.id} value={a.id} className="bg-[#141618]">
+              <option key={a.id} value={a.id} className="bg-white">
                 {a.label}
               </option>
             ))}
@@ -312,7 +301,7 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
         </label>
 
         <label className="block">
-          <span className="font-mono text-[10px] uppercase text-[#b5afa2]">ENVIRONMENT / IP</span>
+          <span className="font-mono text-xs uppercase text-muted">ENVIRONMENT / IP</span>
           <select
             value={process.environment}
             onChange={(e) =>
@@ -320,33 +309,37 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                 environment: e.target.value as EnvironmentRequirement,
               })
             }
-            className="doom-select doom-inset mt-0.5 w-full px-2 py-1.5 font-mono text-[11.5px] text-[#ffd452] focus:outline-none"
+            className="control field mt-0.5 w-full px-2 py-1.5 font-mono text-xs text-ink"
           >
-            <option value="standard" className="bg-[#141618]">STANDARD (IP54+)</option>
-            <option value="ip67" className="bg-[#141618]">WASHDOWN / FOUNDRY (IP67)</option>
-            <option value="cleanroom" className="bg-[#141618]">CLEANROOM RATED</option>
+            <option value="standard" className="bg-white">
+              STANDARD (IP54+)
+            </option>
+            <option value="ip67" className="bg-white">
+              WASHDOWN / FOUNDRY (IP67)
+            </option>
+            <option value="cleanroom" className="bg-white">
+              CLEANROOM RATED
+            </option>
           </select>
         </label>
 
         <div className="space-y-2 pt-0.5">
-          <label className="flex cursor-pointer items-center gap-2 font-mono text-[11px] uppercase text-[#d8d2c5]">
+          <label className="flex cursor-pointer items-center gap-2 font-mono text-xs uppercase text-ink">
             <input
               type="checkbox"
               checked={process.collaborativeOnly}
               onChange={(e) => onUpdateProcess({ collaborativeOnly: e.target.checked })}
-              className="doom-check"
+              className="toggle"
             />
-            <span>COBOT ONLY (ISO/TS 15066)</span>
+            <span>Collaborative models only</span>
           </label>
 
-          <label className="flex cursor-pointer items-center gap-2 font-mono text-[11px] uppercase text-[#d8d2c5]">
+          <label className="flex cursor-pointer items-center gap-2 font-mono text-xs uppercase text-ink">
             <input
               type="checkbox"
               checked={process.include4AxisPalletizers}
-              onChange={(e) =>
-                onUpdateProcess({ include4AxisPalletizers: e.target.checked })
-              }
-              className="doom-check"
+              onChange={(e) => onUpdateProcess({ include4AxisPalletizers: e.target.checked })}
+              className="toggle"
             />
             <span>ALLOW 4-AXIS PALLETIZERS</span>
           </label>
@@ -354,12 +347,12 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
 
         <div className="pt-1">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase text-[#b5afa2]">OEM FILTER</span>
+            <span className="font-mono text-xs uppercase text-muted">OEM FILTER</span>
             {process.selectedOems.length > 0 && (
               <button
                 type="button"
                 onClick={() => onUpdateProcess({ selectedOems: [] })}
-                className="font-pixel text-[8px] uppercase text-[#ff4233] hover:underline"
+                className="label text-[11px] uppercase text-rust hover:underline"
               >
                 ALL
               </button>
@@ -373,19 +366,13 @@ export const ProcessConfigPanel: React.FC<ProcessConfigPanelProps> = ({
                 <button
                   key={oem}
                   type="button"
+                  aria-pressed={explicit}
                   onClick={() => toggleOem(oem)}
-                  className={`flex items-center gap-1.5 px-2 py-1 font-pixel text-[8px] uppercase ${
-                    explicit
-                      ? 'doom-btn-blood'
-                      : active
-                        ? 'doom-btn'
-                        : 'doom-inset text-[#5c6066]'
+                  className={`flex items-center gap-1.5 px-2 py-1 label text-[11px] uppercase ${
+                    explicit ? 'primary' : active ? 'btn' : 'field text-muted'
                   }`}
                 >
-                  <span
-                    className="h-2 w-2"
-                    style={{ backgroundColor: OEM_COLORS[oem] }}
-                  />
+                  <span className="h-2 w-2" style={{ backgroundColor: OEM_COLORS[oem] }} />
                   <span>{oem === 'Universal Robots' ? 'UR' : oem}</span>
                 </button>
               );

@@ -1,11 +1,5 @@
 import React, { useState } from 'react';
-import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
-  Crosshair,
-  RotateCcw,
-} from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight, Crosshair, RotateCcw } from 'lucide-react';
 import { MATERIAL_BY_ID, MATERIALS } from '../data/materials';
 import type {
   AssemblyMassProperties,
@@ -35,12 +29,12 @@ interface FlangeMaterialPanelProps {
 }
 
 const SNAP_FACES: Array<{ id: Exclude<FlangeSnapFace, 'custom'>; label: string }> = [
-  { id: 'neg-z', label: '-Z BOT' },
-  { id: 'pos-z', label: '+Z TOP' },
-  { id: 'neg-y', label: '-Y BACK' },
-  { id: 'pos-y', label: '+Y FRNT' },
-  { id: 'neg-x', label: '-X LEFT' },
-  { id: 'pos-x', label: '+X RGT' },
+  { id: 'neg-z', label: '−Z Bottom' },
+  { id: 'pos-z', label: '+Z Top' },
+  { id: 'neg-y', label: '−Y Back' },
+  { id: 'pos-y', label: '+Y Front' },
+  { id: 'neg-x', label: '−X Left' },
+  { id: 'pos-x', label: '+X Right' },
 ];
 
 export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
@@ -63,31 +57,32 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
 }) => {
   const [fineOpen, setFineOpen] = useState(false);
   const partSummaryMap = new Map(massProps.partSummaries.map((s) => [s.partId, s]));
-  const hasFineAdjust =
-    flangeFrame.offsetMm.some((v) => v !== 0) || flangeFrame.rollDeg !== 0;
+  const hasFineAdjust = flangeFrame.offsetMm.some((v) => v !== 0) || flangeFrame.rollDeg !== 0;
 
   return (
-    <div className="divide-y-2 divide-[#141618]">
+    <div className="divide-y divide-line">
       {/* Section 1: J6 Mounting Flange Interface */}
       <section className="p-3">
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
-            J6 FLANGE MOUNT
-          </h3>
+          <h3 className="section-title">J6 flange mount</h3>
           {flangeFrame.snapFace === 'custom' && (
-            <span className="font-pixel text-[8px] uppercase text-[#ff4233]">CUSTOM</span>
+            <span className="label text-[11px] uppercase text-rust">CUSTOM</span>
           )}
         </div>
 
         <button
           type="button"
-          onClick={() => onTogglePickFace(!pickFaceMode)}
-          className={`mb-2 flex w-full items-center justify-center gap-1.5 py-1.5 font-pixel text-[9.5px] uppercase ${
-            pickFaceMode ? 'doom-btn-blood' : 'doom-btn-brass'
+          onClick={() => {
+            if (!pickFaceMode)
+              document.getElementById('stage')?.scrollIntoView({ block: 'nearest' });
+            onTogglePickFace(!pickFaceMode);
+          }}
+          className={`mb-2 flex w-full items-center justify-center gap-1.5 py-1.5 label text-[11px] uppercase ${
+            pickFaceMode ? 'primary' : 'action'
           }`}
         >
           <Crosshair className="h-3.5 w-3.5" />
-          <span>{pickFaceMode ? 'CLICK FACE IN 3D…' : 'PICK MOUNT FACE IN 3D'}</span>
+          <span>{pickFaceMode ? 'CLICK FACE IN 3D…' : 'Pick mount face in 3D'}</span>
         </button>
 
         <div className="grid grid-cols-3 gap-1">
@@ -97,9 +92,10 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
               <button
                 key={f.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onSnapFlange(f.id)}
-                className={`px-1.5 py-1.5 font-pixel text-[8.5px] uppercase ${
-                  active ? 'doom-btn-active' : 'doom-btn'
+                className={`px-1.5 py-1.5 label text-[11px] uppercase ${
+                  active ? 'selected' : 'btn'
                 }`}
               >
                 {f.label}
@@ -110,8 +106,9 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
 
         <button
           type="button"
+          aria-expanded={fineOpen}
           onClick={() => setFineOpen((v) => !v)}
-          className="mt-2.5 flex w-full items-center justify-between font-mono text-[11px] uppercase text-[#b5afa2] hover:text-[#ffd452]"
+          className="mt-2.5 flex w-full items-center justify-between font-mono text-xs uppercase text-muted hover:text-ink"
         >
           <span className="flex items-center gap-1">
             {fineOpen ? (
@@ -121,9 +118,7 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
             )}
             FINE OFFSET &amp; J6 ROLL
           </span>
-          {hasFineAdjust && (
-            <span className="font-pixel text-[8px] text-[#ff4233]">MOD</span>
-          )}
+          {hasFineAdjust && <span className="label text-[11px] text-rust">MOD</span>}
         </button>
 
         {fineOpen && (
@@ -131,7 +126,7 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
             <div className="grid grid-cols-4 gap-1">
               {(['X', 'Y', 'Z'] as const).map((axisLabel, idx) => (
                 <label key={axisLabel} className="block">
-                  <span className="font-mono text-[9.5px] text-[#9b968a]">{axisLabel} MM</span>
+                  <span className="font-mono text-[11px] text-muted">{axisLabel} MM</span>
                   <input
                     type="number"
                     step={5}
@@ -139,18 +134,18 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
                     onChange={(e) =>
                       onUpdateFlangeOffset(idx as 0 | 1 | 2, Number(e.target.value) || 0)
                     }
-                    className="doom-inset mt-0.5 w-full px-1.5 py-1 font-mono text-[11.5px] text-[#36e636] focus:outline-none"
+                    className="field mt-0.5 w-full px-1.5 py-1 font-mono text-xs text-ink"
                   />
                 </label>
               ))}
               <label className="block">
-                <span className="font-mono text-[9.5px] text-[#9b968a]">ROLL°</span>
+                <span className="font-mono text-[11px] text-muted">ROLL°</span>
                 <input
                   type="number"
                   step={15}
                   value={flangeFrame.rollDeg}
                   onChange={(e) => onUpdateFlangeRoll(Number(e.target.value) || 0)}
-                  className="doom-inset mt-0.5 w-full px-1.5 py-1 font-mono text-[11.5px] text-[#36e636] focus:outline-none"
+                  className="field mt-0.5 w-full px-1.5 py-1 font-mono text-xs text-ink"
                 />
               </label>
             </div>
@@ -158,7 +153,7 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
               <button
                 type="button"
                 onClick={onResetFlangeFine}
-                className="doom-btn flex items-center gap-1 px-2 py-0.5 font-pixel text-[8px] uppercase"
+                className="btn flex items-center gap-1 px-2 py-0.5 label text-[11px] uppercase"
               >
                 <RotateCcw className="h-3 w-3" /> RESET
               </button>
@@ -170,18 +165,14 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
       {/* Section 2: Density & Mass Calibration */}
       <section className="space-y-2.5 p-3">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
-            MASS CALIBRATION
-          </h3>
-          <span className="font-pixel text-[11px] doom-num-red">
+          <h3 className="section-title">Mass calibration</h3>
+          <span className="label text-xs text-rust">
             {massProps.eoatEffectiveMassKg.toFixed(2)} KG
           </span>
         </div>
 
         <label className="block">
-          <span className="font-mono text-[10.5px] uppercase text-[#b5afa2]">
-            BULK MATERIAL OVERRIDE
-          </span>
+          <span className="font-mono text-xs uppercase text-muted">Bulk material override</span>
           <select
             defaultValue=""
             onChange={(e) => {
@@ -190,13 +181,13 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
                 e.target.value = '';
               }
             }}
-            className="doom-select doom-inset mt-1 w-full px-2 py-1.5 font-mono text-[11.5px] text-[#ffd452] focus:outline-none"
+            className="control field mt-1 w-full px-2 py-1.5 font-mono text-xs text-ink"
           >
-            <option value="" disabled className="bg-[#141618] text-[#9b968a]">
+            <option value="" disabled className="bg-white text-muted">
               SET ALL {parts.length} CAD BODIES…
             </option>
             {MATERIALS.map((m) => (
-              <option key={m.id} value={m.id} className="bg-[#141618] text-[#e6e4de]">
+              <option key={m.id} value={m.id} className="bg-white text-ink">
                 {m.shortName} ({(m.densityKgM3 / 1000).toFixed(2)} g/cm³)
               </option>
             ))}
@@ -204,14 +195,13 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
         </label>
 
         <div>
-          <div className="flex items-center justify-between font-mono text-[11px] uppercase">
-            <span className="text-[#b5afa2]">SOLID / INFILL</span>
-            <span className="font-bold text-[#36e636]">
-              {Math.round(process.fillFactor * 100)}%
-            </span>
+          <div className="flex items-center justify-between font-mono text-xs uppercase">
+            <span className="text-muted">SOLID / INFILL</span>
+            <span className="font-bold text-ink">{Math.round(process.fillFactor * 100)}%</span>
           </div>
           <input
             type="range"
+            aria-label="Solid fill factor"
             min={0.2}
             max={1}
             step={0.05}
@@ -223,14 +213,14 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
 
         <div>
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10.5px] uppercase text-[#b5afa2]">
+            <span className="font-mono text-xs uppercase text-muted">
               WEIGHED MASS OVERRIDE (KG)
             </span>
             {process.measuredMassOverrideKg !== null && (
               <button
                 type="button"
                 onClick={() => onUpdateProcess({ measuredMassOverrideKg: null })}
-                className="font-pixel text-[8px] uppercase text-[#ff4233] hover:underline"
+                className="label text-[11px] uppercase text-rust hover:underline"
               >
                 CLEAR
               </button>
@@ -240,6 +230,7 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
             type="number"
             min={0}
             step={0.5}
+            aria-label="Weighed mass override in kilograms"
             placeholder={`AUTO: ${massProps.eoatComputedMassKg.toFixed(2)} KG`}
             value={process.measuredMassOverrideKg ?? ''}
             onChange={(e) => {
@@ -253,19 +244,21 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
                 });
               }
             }}
-            className="doom-inset mt-1 w-full px-2 py-1.5 font-mono text-[12px] text-[#36e636] placeholder:text-[#3d573d] focus:outline-none"
+            className="field mt-1 w-full px-2 py-1.5 font-mono text-xs text-ink placeholder:text-muted"
           />
           {process.measuredMassOverrideKg !== null && (
-            <p className="mt-1 font-mono text-[10px] text-[#ffd452]">
+            <p className="mt-1 font-mono text-xs text-ink">
               INERTIA SCALED ×{massProps.massScaleRatio.toFixed(2)}
             </p>
           )}
         </div>
 
         {massProps.anyShellFallback && (
-          <div className="doom-inset flex items-start gap-2 border-[#e6ad20] bg-[#241b06] p-2 font-mono text-[11px] text-[#ffd452]">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ffd452]" />
-            <span>OPEN SURFACE MESH (3MM SHELL EST). ENTER WEIGHED MASS ABOVE.</span>
+          <div className="field flex items-start gap-2 border-orange bg-tint p-2 font-mono text-xs text-ink">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink" />
+            <span>
+              Open surface mesh. The estimate assumes a 3 mm shell. Enter the weighed mass above.
+            </span>
           </div>
         )}
       </section>
@@ -273,15 +266,13 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
       {/* Section 3: CAD Assembly Bodies / BOM */}
       <section className="p-3">
         <div className="mb-2 flex items-baseline justify-between">
-          <h3 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
-            CAD BODIES ({parts.length})
-          </h3>
-          <span className="font-mono text-[10.5px] text-[#36e636]">
+          <h3 className="section-title">CAD bodies ({parts.length})</h3>
+          <span className="font-mono text-xs text-ink">
             {massProps.eoatVolumeCm3.toFixed(0)} CM³
           </span>
         </div>
 
-        <div className="doom-inset divide-y divide-[#1a1f1a] p-1">
+        <div className="field divide-y divide-line p-1">
           {parts.map((part) => {
             const summary = partSummaryMap.get(part.id);
             const mat = MATERIAL_BY_ID[part.materialId];
@@ -292,7 +283,7 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
                 onMouseEnter={() => onHoverPart(part.id)}
                 onMouseLeave={() => onHoverPart(null)}
                 className={`px-1.5 py-1.5 ${
-                  isHighlighted ? 'bg-[#3d110e]' : ''
+                  isHighlighted ? 'bg-tint' : ''
                 } ${part.included ? '' : 'opacity-35'}`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -301,16 +292,13 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
                       type="checkbox"
                       checked={part.included}
                       onChange={() => onTogglePartIncluded(part.id)}
-                      className="doom-check shrink-0"
+                      className="toggle shrink-0"
                     />
-                    <span
-                      className="truncate font-mono text-[11.5px] text-[#d8d2c5]"
-                      title={part.name}
-                    >
+                    <span className="truncate font-mono text-xs text-ink" title={part.name}>
                       {part.name}
                     </span>
                   </label>
-                  <span className="shrink-0 font-mono text-[11.5px] font-bold text-[#ffd452]">
+                  <span className="shrink-0 font-mono text-xs font-bold text-ink">
                     {summary ? `${summary.massKg.toFixed(2)}kg` : '—'}
                   </span>
                 </div>
@@ -320,16 +308,17 @@ export const FlangeMaterialPanel: React.FC<FlangeMaterialPanelProps> = ({
                     value={part.materialId}
                     onChange={(e) => onChangePartMaterial(part.id, e.target.value)}
                     title={mat?.name}
-                    className="doom-select w-full cursor-pointer truncate border border-[#2a2f2a] bg-[#101410] px-1.5 py-0.5 font-mono text-[10.5px] text-[#36e636] focus:border-[#ffd452] focus:outline-none"
+                    aria-label={`Material for ${part.name}`}
+                    className="control w-full cursor-pointer truncate border border-line bg-white px-1.5 py-0.5 font-mono text-xs text-ink focus:border-orange"
                   >
                     {MATERIALS.map((m) => (
-                      <option key={m.id} value={m.id} className="bg-[#141618] text-[#d8d2c5]">
+                      <option key={m.id} value={m.id} className="bg-white text-ink">
                         {m.shortName} ({(m.densityKgM3 / 1000).toFixed(2)})
                       </option>
                     ))}
                   </select>
                   {summary && !summary.isWatertight && (
-                    <span className="shrink-0 bg-[#9c6f11] px-1 py-0.5 font-pixel text-[7px] text-[#fff6d6]">
+                    <span className="shrink-0 bg-rust px-1 py-0.5 label text-[11px] text-paper">
                       SHELL
                     </span>
                   )}

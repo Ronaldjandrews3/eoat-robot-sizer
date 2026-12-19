@@ -401,7 +401,7 @@ export function sizeRobotsForEoat(
     inertiaOrMomentTrap = {
       triggered: true,
       massOnlyRobot,
-      explanation: `Payload mass alone (${props.totalMassKg.toFixed(1)} kg) would fit a ${massOnlyRobot.robot.payloadKg} kg class robot like the ${massOnlyRobot.robot.oem} ${massOnlyRobot.robot.model}, but it fails ${failAxis.label} at ${failAxis.utilizationPct.toFixed(0)}% (${failAxis.factoredValue.toFixed(2)} vs ${failAxis.limitValue.toFixed(2)} ${failAxis.unit}). You must step up to the ${recommended.robot.payloadKg} kg class (${recommended.robot.oem} ${recommended.robot.model}).`,
+      explanation: `The ${massOnlyRobot.robot.oem} ${massOnlyRobot.robot.model} passes the payload check at ${props.totalMassKg.toFixed(1)} kg. Its ${failAxis.label} reaches ${failAxis.utilizationPct.toFixed(1)}% of the modeled limit (${failAxis.factoredValue.toFixed(2)} vs ${failAxis.limitValue.toFixed(2)} ${failAxis.unit}).`,
     };
   }
 
@@ -476,7 +476,7 @@ export function computeOptimizationOpportunities(
     ) {
       opportunities.push({
         id: 'opt-cfrp',
-        title: `Downsize to ${cfrpSizing.recommended.robot.oem} ${cfrpSizing.recommended.robot.model}`,
+        title: `Review ${cfrpSizing.recommended.robot.oem} ${cfrpSizing.recommended.robot.model}`,
         actionLabel: 'Apply CFRP Frame',
         impactSummary: `Swapping structural frame bodies to Carbon Fiber (CFRP) cuts ${massSaved.toFixed(1)} kg & ${Math.max(0, inertiaSavedPct).toFixed(0)}% J6 inertia — dropping from ${currentRec.robot.payloadKg} kg to ${cfrpSizing.recommended.robot.payloadKg} kg class.`,
         targetRobot: cfrpSizing.recommended,
@@ -500,9 +500,9 @@ export function computeOptimizationOpportunities(
     if (best4Axis && best4Axis.maxUtilizationPct < currentRec.maxUtilizationPct - 10) {
       opportunities.push({
         id: 'opt-4axis',
-        title: `Consider 4-Axis Palletizer (${best4Axis.robot.oem} ${best4Axis.robot.model})`,
+        title: `${best4Axis.robot.oem} ${best4Axis.robot.model}`,
         actionLabel: 'Enable 4-Axis',
-        impactSummary: `Dedicated 4-axis palletizer keeps the EOAT vertical, slashing wrist bending moments (${best4Axis.maxUtilizationPct.toFixed(0)}% peak load, ${best4Axis.robot.reachMm} mm reach) with up to 2,000 cycles/hr.`,
+        impactSummary: `Four-axis alternative · ${best4Axis.maxUtilizationPct.toFixed(1)}% peak load · ${best4Axis.robot.reachMm} mm reach.`,
         targetRobot: best4Axis,
         massSavedKg: 0,
         inertiaSavedPct: 0,

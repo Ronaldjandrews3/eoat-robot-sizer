@@ -145,41 +145,58 @@ export function generateHtmlSizingReport(
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>EOAT Robot Sizing Report — ${esc(model.fileName)}</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0f172a; margin: 32px; line-height: 1.45; }
-  h1 { margin: 0 0 4px; font-size: 22px; }
-  h2 { margin: 24px 0 8px; font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: #334155; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; }
-  .meta { color: #64748b; font-size: 12px; margin-bottom: 18px; }
-  .hero { background: #0f172a; color: #f8fafc; padding: 18px 20px; border-radius: 8px; margin-bottom: 18px; }
-  .hero .model { font-size: 24px; font-weight: 700; color: #fbbf24; }
+  body { font-family: Arial, sans-serif; background: #f7f6f0; color: #191a18; margin: 0 auto; max-width: 960px; padding: 3vw; line-height: 1.45; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -.04em; }
+  h2 { margin: 24px 0 8px; font-size: 18px; letter-spacing: -.03em; color: #191a18; border-bottom: 2px solid #c6c7be; padding-bottom: 4px; }
+  .meta { color: #535650; font-size: 12px; margin-bottom: 18px; }
+  .hero { background: #202220; color: #f7f6f0; padding: 18px 20px; border-radius: 8px; margin-bottom: 18px; }
+  .hero .model { font-size: 24px; font-weight: 700; color: #ff864f; }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
-  .kpi { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; }
-  .kpi .lbl { font-size: 11px; color: #64748b; text-transform: uppercase; }
+  .kpi { border: 1px solid #c6c7be; border-radius: 6px; padding: 10px 12px; }
+  .kpi .lbl { font-size: 11px; color: #535650; text-transform: uppercase; }
   .kpi .val { font-size: 16px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
-  .trap { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 14px; font-size: 13px; margin: 12px 0; }
+  .trap { background: #fff0df; border-left: 4px solid #ff571d; padding: 10px 14px; font-size: 13px; margin: 12px 0; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-  th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; }
-  th { background: #f8fafc; font-weight: 600; color: #334155; }
+  th, td { border-bottom: 1px solid #c6c7be; padding: 6px 8px; text-align: left; }
+  th { background: #f7f6f0; font-weight: 600; color: #191a18; }
   .num { font-family: ui-monospace, monospace; text-align: right; }
-  .pass { color: #059669; font-weight: 700; }
-  .fail { color: #dc2626; font-weight: 700; }
-  @media print { body { margin: 14px; } }
+  .pass { color: #196447; font-weight: 700; }
+  .fail { color: #ab271b; font-weight: 700; }
+  h2 { break-after: avoid; }
+  tr, .hero, .grid { break-inside: avoid; }
+  @media screen and (max-width: 760px) {
+    table { display: block; overflow-x: auto; }
+    .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .kpi, .meta { overflow-wrap: anywhere; }
+  }
+  @media print {
+    body { padding: 0; background: white; }
+    .hero { padding: 12px; border: 1px solid #191a18; }
+    .hero, .hero * { color: #191a18 !important; background: white; }
+    .grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .kpi .val { font-size: 13px; }
+    td, th { overflow-wrap: anywhere; }
+    table { table-layout: fixed; font-size: 10px; }
+  }
 </style>
 </head>
 <body>
-  <h1>EOAT → Industrial Robot Sizing Engineering Report</h1>
+  <h1>EOAT Robot Sizer<span style="color:#ff571d">.</span></h1>
+  <p style="font-size:13px">Preliminary sizing report. Verify loads and motion with the robot manufacturer.</p>
   <div class="meta">CAD File: <strong>${esc(model.fileName)}</strong> (${esc(model.format.toUpperCase())}, Units: ${esc(unit)}) • Generated ${esc(dateStr)}</div>
 
   ${
     chosen
       ? `<div class="hero">
-          <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;">Recommended Robot Specification</div>
+          <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d1d5ce;">Selected model · ${chosen.passedAll ? 'Within modeled limits' : 'Outside modeled limits or constraints'}</div>
           <div class="model">${esc(chosen.robot.oem)} ${esc(chosen.robot.model)}</div>
-          <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">
+          <div style="font-size:13px;color:#c6c7be;margin-top:4px;">
             Payload: ${chosen.robot.payloadKg} kg • Reach: ${chosen.robot.reachMm} mm • Repeatability: ±${chosen.robot.repeatabilityMm} mm • Flange: ${esc(chosen.robot.isoFlange)} • ${esc(chosen.robot.ipRating)}
           </div>
-          <div style="font-size:12.5px;color:#fde68a;margin-top:6px;">
+          <div style="font-size:12.5px;color:#f7f6f0;margin-top:6px;">
             Governing Limit: <strong>${esc(chosen.governingAxis.label)} (${chosen.maxUtilizationPct.toFixed(1)}% utilized)</strong> • Factor: ${chosen.combinedFactor.toFixed(2)}× (${esc(profileMeta.label)} + ${process.safetyMarginPct}% margin)
           </div>
         </div>`
@@ -206,12 +223,12 @@ export function generateHtmlSizingReport(
 
   ${
     chosen
-      ? `<h2>2. 7-Axis Mechanical Verification — ${esc(chosen.robot.oem)} ${esc(chosen.robot.model)}</h2>
+      ? `<h2>2. Payload and wrist checks — ${esc(chosen.robot.oem)} ${esc(chosen.robot.model)}</h2>
         <table>
           <thead><tr><th>Check Axis</th><th class="num">Static</th><th class="num">Factored (${chosen.combinedFactor.toFixed(2)}×)</th><th class="num">Datasheet Limit</th><th class="num">Utilization</th><th>Status</th></tr></thead>
           <tbody>${checksHtml}</tbody>
         </table>
-        <p style="font-size:12px;color:#475569;margin-top:6px;">Flange Interface: ${esc(chosen.flangeCompatibility.note)}</p>`
+        <p style="font-size:12px;color:#535650;margin-top:6px;">Flange Interface: ${esc(chosen.flangeCompatibility.note)}</p>`
       : ''
   }
 

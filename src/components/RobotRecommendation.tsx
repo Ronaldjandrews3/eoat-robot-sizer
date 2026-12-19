@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowUpRight,
-  Columns3,
-  Shield,
-  Sparkles,
-  Wrench,
-} from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowUpRight, Columns3, Shield, Wrench } from 'lucide-react';
 import { OEM_COLORS } from '../data/robots';
 import type { OptimizationOpportunity } from '../engine/robotSizer';
 import type {
@@ -36,10 +28,10 @@ interface RobotRecommendationProps {
 type CompareTab = 'oem' | 'passing' | 'failing';
 
 function utilHex(pct: number): string {
-  if (pct > 100.001) return '#ff261c';
-  if (pct > 86) return '#ff6a1a';
-  if (pct > 68) return '#ffd452';
-  return '#36e636';
+  if (pct > 100.001) return 'var(--color-fail)';
+  if (pct > 86) return '#972b00';
+  if (pct > 68) return 'var(--ra-rust)';
+  return 'var(--color-ok)';
 }
 
 function fmtCompact(val: number, limit: number): string {
@@ -48,62 +40,42 @@ function fmtCompact(val: number, limit: number): string {
   return `${val.toFixed(2)}/${limit.toFixed(2)}`;
 }
 
-/**
- * 1997 DOOM Chunky Recessed LED Segment Bar
- */
-const DoomAxisBar: React.FC<{
+function AxisBar({
+  shortLabel,
+  check,
+  isGoverning,
+}: {
   shortLabel: string;
   check: AxisUtilization;
   isGoverning: boolean;
-  segments?: number;
-}> = ({ shortLabel, check, isGoverning, segments = 12 }) => {
-  const activeCount = Math.max(
-    check.utilizationPct > 0.5 ? 1 : 0,
-    Math.min(segments, Math.round((check.utilizationPct / 100) * segments))
-  );
-  const color = utilHex(check.utilizationPct);
-
+}) {
+  const pct = check.utilizationPct;
   return (
-    <div className="py-1">
-      <div className="mb-1 flex items-baseline justify-between gap-1 font-mono text-[11px]">
-        <div className="flex items-center gap-1">
-          <span className={isGoverning ? 'font-bold text-[#ffd452]' : 'text-[#c4beb1]'}>
-            {shortLabel}
-          </span>
-          {isGoverning && (
-            <span className="bg-[#b81e14] px-1 font-pixel text-[7px] uppercase text-[#fff3c4]">
-              MAX
-            </span>
-          )}
-        </div>
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-[10px] text-[#8c887d]">
-            {fmtCompact(check.factoredValue, check.limitValue)}
-          </span>
-          <span className="w-8 text-right font-bold doom-shadow" style={{ color }}>
-            {check.utilizationPct.toFixed(0)}%
-          </span>
-        </div>
+    <div className="axis-reading">
+      <div>
+        <span className="axis-key">
+          {shortLabel}
+          {!check.passed && <strong className="text-fail"> !</strong>}
+        </span>
+        {isGoverning && <span className="sr-only">Governing limit</span>}
+        <span>{fmtCompact(check.factoredValue, check.limitValue)}</span>
+        <b style={{ color: utilHex(pct) }}>{pct.toFixed(1)}%</b>
       </div>
-
-      {/* Recessed physical LED block meter */}
-      <div className="doom-inset flex gap-[2px] p-[2px]">
-        {Array.from({ length: segments }).map((_, i) => {
-          const lit = i < activeCount;
-          return (
-            <div
-              key={i}
-              className="h-[6px] flex-1"
-              style={{
-                backgroundColor: lit ? color : '#141714',
-              }}
-            />
-          );
-        })}
+      <div className="meter">
+        <div
+          style={{
+            width: Math.min(pct, 100) + '%',
+            background: !check.passed
+              ? 'var(--color-fail)'
+              : isGoverning
+                ? 'var(--ra-orange)'
+                : 'var(--ra-ink)',
+          }}
+        />
       </div>
     </div>
   );
-};
+}
 
 export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
   sizing,
@@ -132,41 +104,37 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
     activeEval.robot.id === sizing.recommended.robot.id;
 
   const listForTab: RobotEvaluation[] =
-    tab === 'oem'
-      ? sizing.bestPerOem
-      : tab === 'passing'
-        ? sizing.passing
-        : sizing.closestFailing;
+    tab === 'oem' ? sizing.bestPerOem : tab === 'passing' ? sizing.passing : sizing.closestFailing;
 
   return (
-    <div className="doom-steel-dark flex h-full flex-col">
+    <div className="results-body">
       {activeEval ? (
-        <div className="flex-1 divide-y-2 divide-[#141618] overflow-y-auto">
-          {/* 1. Hero Exact Robot Match Plate */}
+        <div className="divide-y divide-line">
+          {/* Active candidate */}
           <section className="p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 {isRecommended ? (
-                  <span className="bg-[#112e11] px-2 py-0.5 font-pixel text-[8.5px] uppercase text-[#36e636] border border-[#2a802a]">
-                    ★ EXACT MATCH
+                  <span className="bg-good px-2 py-0.5 label text-[11px] uppercase text-ok border border-line">
+                    Top candidate
                   </span>
                 ) : activeEval.passedAll ? (
-                  <span className="bg-[#1c2938] px-2 py-0.5 font-pixel text-[8.5px] uppercase text-[#5ea3ff] border border-[#3a6ea5]">
-                    PASSING UNIT
+                  <span className="bg-wash px-2 py-0.5 label text-[11px] uppercase text-rust border border-line">
+                    Passes filters
                   </span>
                 ) : (
-                  <span className="bg-[#3d0a08] px-2 py-0.5 font-pixel text-[8.5px] uppercase text-[#ff4233] border border-[#b81e14]">
-                    ! OVERLOAD FAIL
+                  <span className="bg-alert px-2 py-0.5 label text-rust border border-line">
+                    Outside limits
                   </span>
                 )}
 
                 {activeEval.robot.collaborative && (
-                  <span className="flex items-center gap-1 bg-[#25282c] px-1.5 py-0.5 font-pixel text-[8px] uppercase text-[#ffd452]">
+                  <span className="flex items-center gap-1 bg-wash px-1.5 py-0.5 label text-[11px] uppercase text-ink">
                     <Shield className="h-2.5 w-2.5" /> COBOT
                   </span>
                 )}
                 {activeEval.robot.axes === 4 && (
-                  <span className="bg-[#25282c] px-1.5 py-0.5 font-pixel text-[8px] uppercase text-[#d8d2c5]">
+                  <span className="bg-wash px-1.5 py-0.5 label text-[11px] uppercase text-ink">
                     4-AXIS
                   </span>
                 )}
@@ -176,81 +144,77 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectRobot(null)}
-                  className="doom-btn flex items-center gap-1 px-2 py-0.5 font-pixel text-[8px] uppercase text-[#ffd452]"
+                  className="btn flex items-center gap-1 px-2 py-0.5 label text-[11px] uppercase text-ink"
                 >
                   <ArrowLeft className="h-3 w-3" /> #1 FIT
                 </button>
               )}
             </div>
 
-            {/* Classic DOOM Big Red/Brass Unit Nameplate */}
-            <div className="doom-inset flex items-center justify-between gap-2 px-3 py-2.5">
+            {/* Model and maximum load */}
+            <div className="model-nameplate">
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#9b968a]">
+                <div className="flex items-center gap-1.5 font-mono text-xs uppercase text-muted">
                   <span
                     className="h-2.5 w-2.5 shrink-0"
                     style={{ backgroundColor: OEM_COLORS[activeEval.robot.oem] }}
                   />
                   <span className="truncate">
-                    {activeEval.robot.oem} // {activeEval.robot.series}
+                    {activeEval.robot.oem} · {activeEval.robot.series}
                   </span>
                 </div>
-                <h2 className="mt-1 font-pixel text-[20px] font-bold leading-tight doom-num-brass">
+                <h2 className="mt-1 text-[clamp(20px,2vw,30px)] font-bold leading-tight tracking-[-0.055em]">
                   {activeEval.robot.model}
                 </h2>
               </div>
 
-              <div className="shrink-0 border-l-2 border-[#25282c] pl-3 text-right">
-                <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">LOAD</div>
+              <div className="shrink-0 border-l border-line pl-3 text-right">
+                <div className="label text-[11px] uppercase text-muted">Peak load</div>
                 <div
-                  className={`font-pixel text-[22px] leading-none ${
+                  className={`text-[24px] font-bold tracking-tight leading-none ${
                     !activeEval.passedAll || activeEval.maxUtilizationPct > 100.001
-                      ? 'doom-num-red'
+                      ? 'text-fail'
                       : activeEval.maxUtilizationPct >= 70
-                        ? 'doom-num-brass'
-                        : 'doom-num-nukage'
+                        ? 'text-ink'
+                        : 'text-ok'
                   }`}
                 >
-                  {activeEval.maxUtilizationPct.toFixed(0)}%
+                  {activeEval.maxUtilizationPct.toFixed(1)}%
                 </div>
               </div>
             </div>
 
             {/* 4-Column Hardware Spec Bar */}
-            <div className="doom-steel doom-bevel mt-2 grid grid-cols-4 divide-x-2 divide-[#16181a] py-1.5 text-center">
+            <div className="model-specs">
               <div>
-                <div className="font-pixel text-[7px] uppercase text-[#b5afa2] doom-shadow">
-                  PAYLOAD
-                </div>
-                <div className="mt-0.5 font-mono text-[13px] font-bold text-[#ffd452] doom-shadow">
+                <div className="font-mono text-xs uppercase text-muted">PAYLOAD</div>
+                <div className="mt-0.5 font-mono text-[13px] font-bold text-ink">
                   {activeEval.robot.payloadKg} KG
                 </div>
               </div>
               <div>
-                <div className="font-pixel text-[7px] uppercase text-[#b5afa2] doom-shadow">
-                  REACH
-                </div>
-                <div className="mt-0.5 font-mono text-[13px] font-bold text-[#ffd452] doom-shadow">
+                <div className="font-mono text-xs uppercase text-muted">Reach mm</div>
+                <div className="mt-0.5 font-mono text-[13px] font-bold text-ink">
                   {activeEval.robot.reachMm}
                 </div>
               </div>
               <div>
-                <div className="font-pixel text-[7px] uppercase text-[#b5afa2] doom-shadow">
-                  REPEAT
-                </div>
-                <div className="mt-0.5 font-mono text-[13px] font-bold text-[#36e636] doom-shadow">
+                <div className="font-mono text-xs uppercase text-muted">Repeat mm</div>
+                <div className="mt-0.5 font-mono text-[13px] font-bold text-ink">
                   ±{activeEval.robot.repeatabilityMm}
                 </div>
               </div>
               <div>
-                <div className="font-pixel text-[7px] uppercase text-[#b5afa2] doom-shadow">
-                  ARMOR
-                </div>
-                <div className="mt-0.5 font-mono text-[13px] font-bold text-[#d8d2c5] doom-shadow">
+                <div className="font-mono text-xs uppercase text-muted">Protection</div>
+                <div className="mt-0.5 font-mono text-[13px] font-bold text-ink">
                   {activeEval.robot.ipRating}
                 </div>
               </div>
             </div>
+
+            <p className="text-xs leading-snug text-muted">
+              Preliminary sizing. Verify loads and motion with the manufacturer.
+            </p>
 
             <OffsetStudyDialog
               robot={activeEval.robot}
@@ -261,10 +225,8 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
 
             {/* Wrist Inertia / Moment Warning Box */}
             {sizing.inertiaOrMomentTrap.triggered && isRecommended && (
-              <div className="doom-inset mt-2 border-l-4 border-l-[#e8261a] bg-[#210b0a] px-2.5 py-2 font-mono text-[11px] leading-snug text-[#f2c8be]">
-                <span className="font-pixel text-[8.5px] uppercase text-[#ff4233]">
-                  ! INERTIA/MOMENT TRAP:{' '}
-                </span>
+              <div className="limit-note">
+                <span className="label text-rust">Why the smaller robot fails </span>
                 {sizing.inertiaOrMomentTrap.explanation}
               </div>
             )}
@@ -273,20 +235,18 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
             {isRecommended && opportunities.length > 0 && (
               <div className="mt-2 space-y-1.5">
                 {opportunities.slice(0, 1).map((opp) => (
-                  <div key={opp.id} className="doom-bevel bg-[#292316]">
-                    <div className="doom-hazard h-1 w-full" />
-                    <div className="flex items-start justify-between gap-2 p-2 font-mono text-[11px]">
+                  <div key={opp.id} className="alternative">
+                    <div className="flex items-center justify-between gap-3 text-xs">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1 font-pixel text-[8.5px] uppercase text-[#ffd452] doom-shadow">
-                          <Sparkles className="h-3 w-3 shrink-0 text-[#ffd452]" />
+                        <div className="font-bold text-ink">
                           <span>{opp.title}</span>
                         </div>
-                        <p className="mt-0.5 leading-snug text-[#cfc5b0]">{opp.impactSummary}</p>
+                        <p className="mt-0.5 leading-snug text-ink">{opp.impactSummary}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => onApplyOpportunity(opp)}
-                        className="doom-btn-brass shrink-0 px-2 py-1 font-pixel text-[8px] uppercase"
+                        className="btn shrink-0 px-2 py-1 text-xs font-bold"
                       >
                         {opp.actionLabel}
                       </button>
@@ -297,10 +257,8 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
             )}
 
             {activeEval.nonMechanicalFailures.length > 0 && (
-              <div className="doom-inset mt-2 border-[#e8261a] bg-[#260908] px-2.5 py-2 font-mono text-[11px] text-[#ff877d]">
-                <div className="font-pixel text-[8.5px] uppercase text-[#ff4233]">
-                  CONSTRAINT FAILURES:
-                </div>
+              <div className="field mt-2 border-orange bg-alert px-2.5 py-2 font-mono text-xs text-fail">
+                <div className="label text-rust">CONSTRAINT FAILURES:</div>
                 <ul className="mt-1 list-disc space-y-0.5 pl-4">
                   {activeEval.nonMechanicalFailures.map((f, idx) => (
                     <li key={idx}>{f}</li>
@@ -310,81 +268,68 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
             )}
           </section>
 
-          {/* 2. 7-Axis Wrist LED Telemetry */}
+          {/* Factored loads */}
           <section className="p-3.5">
             <div className="mb-1.5 flex items-baseline justify-between">
-              <h3 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
-                7-AXIS WRIST LIMITS
-              </h3>
-              <span className="font-mono text-[10.5px] text-[#36e636]">
+              <h3 className="section-title">Wrist limits</h3>
+              <span className="font-mono text-xs text-muted">
                 {activeEval.combinedFactor.toFixed(2)}X FACTOR
               </span>
             </div>
 
-            <DoomAxisBar
-              shortLabel="PAYLOAD MASS (KG)"
+            <AxisBar
+              shortLabel="Payload (kg)"
               check={activeEval.checks.payload}
               isGoverning={activeEval.governingAxis.key === 'payload'}
-              segments={22}
             />
 
-            <div className="mt-1.5 grid grid-cols-2 gap-x-3 border-t-2 border-[#141618] pt-1.5">
+            <div className="mt-1.5 grid grid-cols-2 gap-x-3 border-t border-line pt-1.5">
               <div>
-                <div className="mb-0.5 font-pixel text-[7.5px] uppercase text-[#9b968a]">
-                  MOMENTS (NM)
-                </div>
-                <DoomAxisBar
+                <div className="mb-0.5 label text-[11px] uppercase text-muted">Moments (N·m)</div>
+                <AxisBar
                   shortLabel="J4"
                   check={activeEval.checks.j4Moment}
                   isGoverning={activeEval.governingAxis.key === 'j4Moment'}
-                  segments={10}
                 />
-                <DoomAxisBar
+                <AxisBar
                   shortLabel="J5"
                   check={activeEval.checks.j5Moment}
                   isGoverning={activeEval.governingAxis.key === 'j5Moment'}
-                  segments={10}
                 />
-                <DoomAxisBar
+                <AxisBar
                   shortLabel="J6"
                   check={activeEval.checks.j6Moment}
                   isGoverning={activeEval.governingAxis.key === 'j6Moment'}
-                  segments={10}
                 />
               </div>
 
-              <div className="border-l-2 border-[#141618] pl-3">
-                <div className="mb-0.5 font-pixel text-[7.5px] uppercase text-[#9b968a]">
-                  INERTIA (KG·M²)
-                </div>
-                <DoomAxisBar
+              <div className="border-l border-line pl-3">
+                <div className="mb-0.5 label text-[11px] uppercase text-muted">Inertia (kg·m²)</div>
+                <AxisBar
                   shortLabel="J4"
                   check={activeEval.checks.j4Inertia}
                   isGoverning={activeEval.governingAxis.key === 'j4Inertia'}
-                  segments={10}
                 />
-                <DoomAxisBar
+                <AxisBar
                   shortLabel="J5"
                   check={activeEval.checks.j5Inertia}
                   isGoverning={activeEval.governingAxis.key === 'j5Inertia'}
-                  segments={10}
                 />
-                <DoomAxisBar
+                <AxisBar
                   shortLabel="J6"
                   check={activeEval.checks.j6Inertia}
                   isGoverning={activeEval.governingAxis.key === 'j6Inertia'}
-                  segments={10}
                 />
               </div>
             </div>
 
-            <div className="doom-inset mt-2 flex items-start gap-2 px-2.5 py-1.5 font-mono text-[11px] leading-snug text-[#c4beb1]">
-              <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#e6ad20]" />
+            <div className="mt-4 flex items-start gap-2 text-xs leading-normal text-muted">
+              <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rust" />
               <span>{activeEval.flangeCompatibility.note}</span>
             </div>
           </section>
 
-          {/* 3. 1997 Phobos Green-Phosphor CRT Load Envelope Scope */}
+          {/* Load envelope */}
           <section className="p-3.5">
             <LoadEnvelopeChart evaluation={activeEval} props={massProps} />
           </section>
@@ -395,20 +340,18 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectRobot(sizing.stepUp!.robot.id)}
-                className="doom-btn flex w-full items-center justify-between px-3 py-2 text-left"
+                className="btn flex w-full items-center justify-between px-3 py-2 text-left"
               >
                 <div>
-                  <div className="font-pixel text-[7.5px] uppercase text-[#b5afa2]">
-                    NEXT STEP-UP ARMOR CLASS
-                  </div>
-                  <div className="mt-0.5 font-mono text-[12px] font-bold text-[#ffd452]">
+                  <div className="label text-[11px] uppercase text-muted">Next larger model</div>
+                  <div className="mt-0.5 font-mono text-xs font-bold text-ink">
                     {sizing.stepUp.robot.oem} {sizing.stepUp.robot.model}{' '}
-                    <span className="font-normal text-[#b5afa2]">
-                      ({sizing.stepUp.robot.payloadKg}KG // {sizing.stepUp.robot.reachMm}MM)
+                    <span className="font-normal text-muted">
+                      ({sizing.stepUp.robot.payloadKg}KG · {sizing.stepUp.robot.reachMm}MM)
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 font-pixel text-[11px] text-[#36e636]">
+                <div className="flex items-center gap-1 label text-xs text-ok">
                   <span>{sizing.stepUp.maxUtilizationPct.toFixed(0)}%</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </div>
@@ -417,8 +360,8 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
           )}
 
           {/* 5. Cross-OEM Catalog Matrix & Smaller Fails */}
-          <section className="bg-[#181a1d]">
-            <div className="doom-steel flex items-center justify-between border-b-2 border-[#101214] px-2.5 py-1.5">
+          <section className="bg-wash">
+            <div className="flex flex-wrap gap-y-1 items-center justify-between border-b border-line px-2.5 py-1.5">
               <div className="flex gap-1">
                 {(
                   [
@@ -430,9 +373,10 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
                   <button
                     key={t.id}
                     type="button"
+                    aria-pressed={tab === t.id}
                     onClick={() => setTab(t.id)}
-                    className={`px-2 py-1 font-pixel text-[8px] uppercase ${
-                      tab === t.id ? 'doom-btn-active' : 'doom-btn'
+                    className={`px-2 py-1 label text-[11px] uppercase ${
+                      tab === t.id ? 'selected' : 'btn'
                     }`}
                   >
                     {t.label}
@@ -444,17 +388,18 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCompare}
-                  className="doom-btn-brass flex items-center gap-1 px-2 py-1 font-pixel text-[8px] uppercase"
+                  aria-label="Compare robots"
+                  className="action flex items-center gap-1 px-2 py-1 label text-[11px] uppercase"
                 >
                   <Columns3 className="h-3 w-3" />
-                  <span>VS</span>
+                  <span>Compare</span>
                 </button>
               )}
             </div>
 
-            <div className="divide-y divide-[#111315] p-1.5">
+            <div className="divide-y divide-line p-1.5">
               {listForTab.length === 0 ? (
-                <div className="px-4 py-5 text-center font-mono text-[11px] text-[#8c887d]">
+                <div className="px-4 py-5 text-center font-mono text-xs text-muted">
                   {tab === 'failing'
                     ? 'ALL FILTERED ROBOTS PASS MECHANICAL LIMITS.'
                     : 'NO PASSING ROBOTS FOR CURRENT FILTERS.'}
@@ -469,7 +414,7 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
                       type="button"
                       onClick={() => onSelectRobot(ev.robot.id)}
                       className={`mb-1 flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left ${
-                        selected ? 'doom-inset border-[#ffd452]' : 'doom-btn'
+                        selected ? 'field border-orange' : 'btn'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
@@ -478,21 +423,19 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
                             className="h-2 w-2 shrink-0"
                             style={{ backgroundColor: OEM_COLORS[ev.robot.oem] }}
                           />
-                          <span className="truncate font-pixel text-[10px] uppercase text-[#f0ede6]">
+                          <span className="truncate label text-xs uppercase text-ink">
                             {ev.robot.oem} {ev.robot.model}
                           </span>
                           {isBest && (
-                            <span className="bg-[#b81e14] px-1 font-pixel text-[7.5px] text-[#fff3c4]">
-                              #1
-                            </span>
+                            <span className="bg-ink px-1 label text-[11px] text-paper">#1</span>
                           )}
                         </div>
-                        <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10.5px] text-[#a6a095]">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-mono text-xs text-muted">
                           <span>{ev.robot.payloadKg}KG</span>
-                          <span>//</span>
+                          <span>·</span>
                           <span>{ev.robot.reachMm}MM</span>
-                          <span>//</span>
-                          <span className={ev.passedMechanics ? 'text-[#36e636]' : 'text-[#ff4233]'}>
+                          <span>·</span>
+                          <span className={ev.passedMechanics ? 'text-ok' : 'text-fail'}>
                             {ev.passedMechanics
                               ? ev.governingAxis.label.toUpperCase()
                               : `FAIL: ${ev.governingAxis.label.toUpperCase()}`}
@@ -502,12 +445,12 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
 
                       <div className="shrink-0 text-right">
                         <div
-                          className="font-pixel text-[11px] doom-shadow"
+                          className="label text-xs"
                           style={{ color: utilHex(ev.maxUtilizationPct) }}
                         >
                           {ev.maxUtilizationPct.toFixed(0)}%
                         </div>
-                        <div className="font-mono text-[9.5px] text-[#9b968a]">
+                        <div className="font-mono text-[11px] text-muted">
                           {ev.robot.isoFlange.replace('ISO 9409-1-', 'ISO ')}
                         </div>
                       </div>
@@ -520,12 +463,10 @@ export const RobotRecommendation: React.FC<RobotRecommendationProps> = ({
         </div>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-          <AlertTriangle className="mb-3 h-8 w-8 text-[#e8261a]" />
-          <h3 className="font-pixel text-xs uppercase doom-num-red">
-            NO UNIT MATCHES CONSTRAINTS
-          </h3>
-          <p className="mt-2 max-w-xs font-mono text-xs text-[#b5afa2]">
-            RELAX OEM, REACH, IP RATING, OR COBOT FILTERS — OR VERIFY CAD UNITS IN TOP BAR.
+          <AlertTriangle className="mb-3 h-8 w-8 text-fail" />
+          <h3 className="section-title">No matching robot</h3>
+          <p className="mt-2 max-w-xs font-mono text-xs text-muted">
+            Check your model units, reach, IP rating and manufacturer filters.
           </p>
         </div>
       )}

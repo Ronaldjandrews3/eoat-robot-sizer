@@ -1,304 +1,681 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@theme inline {
+  --color-paper: var(--ra-paper);
+  --color-ink: var(--ra-ink);
+  --color-rust: var(--ra-rust);
+  --color-line: var(--ra-line);
+  --color-muted: var(--ra-muted);
+  --color-orange: var(--ra-orange);
+  --color-wash: #ebebe4;
+  --color-good: #e1ece4;
+  --color-alert: #ffe3dd;
+  --color-tint: #fff0df;
+  --font-sans: var(--ra-sans);
+  --font-mono: var(--ra-mono);
+}
+
+@theme {
+  --color-fail: #ab271b;
+  --color-ok: #196447;
+}
 
 @layer base {
-  :root {
-    --font-pixel: 'Silkscreen', 'Courier New', monospace;
-    --font-mono: 'Share Tech Mono', 'Courier New', monospace;
-    --font-crt: 'VT323', monospace;
-
-    /* Authentic 1997 DOOM PLAYPAL Steel / Blood / Brass / Nukage palette */
-    --steel-hi: #686c70;
-    --steel-mid: #3a3d40;
-    --steel-base: #2a2c2e;
-    --steel-dark: #1d1f21;
-    --steel-lo: #0d0e0f;
-    --crt-bg: #070907;
-    --blood: #e02419;
-    --blood-hi: #ff4233;
-    --brass: #e6ad20;
-    --brass-hi: #ffd452;
-    --nukage: #33e033;
-    --bone: #d8d2c5;
-  }
-
-  * {
-    border-radius: 0px !important;
-  }
-
   body {
-    font-family: var(--font-mono);
-    background-color: #141517;
-    color: #d8d2c5;
-    color-scheme: dark;
-  }
-
-  .font-pixel,
-  .font-display {
-    font-family: var(--font-pixel);
-    letter-spacing: -0.02em;
-  }
-
-  .font-mono,
-  .tabular-nums {
-    font-family: var(--font-mono);
+    margin: 0;
+    color: var(--ra-ink);
+    background: var(--ra-paper);
+    font-family: var(--ra-sans);
     font-variant-numeric: tabular-nums;
   }
-
-  .font-crt {
-    font-family: var(--font-crt);
+  ::selection {
+    background: #ffbb91;
+    color: var(--ra-ink);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #b7b9af transparent;
+  }
+  :focus-visible {
+    outline: 3px solid #2169ab;
+    outline-offset: 2px;
+  }
+  button,
+  select,
+  input[type='range'],
+  input[type='checkbox'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  select,
+  input {
+    min-width: 0;
+    accent-color: var(--ra-rust);
+  }
+  select,
+  input[type='number'] {
+    min-height: 34px;
+    border-radius: 4px;
+  }
+  select option {
+    color: var(--ra-ink);
+    background: white;
+  }
+  input[type='range'] {
+    display: block;
+    height: 18px;
+  }
+  input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+  }
+  button {
+    touch-action: manipulation;
+  }
+  dialog {
+    color: var(--ra-ink);
+  }
+  body:has(dialog[open], [aria-modal='true']) {
+    overflow: hidden;
   }
 }
 
-/* Classic 1997 DOOM STBAR riveted steel texture */
-.doom-steel {
-  background-color: #2c2e31;
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
-    radial-gradient(rgba(0, 0, 0, 0.28) 1px, transparent 0),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 2px,
-      rgba(0, 0, 0, 0.05) 2px,
-      rgba(0, 0, 0, 0.05) 4px
-    );
-  background-size: 6px 6px, 6px 6px, 4px 4px;
-  background-position: 0 0, 3px 3px, 0 0;
+@layer components {
+  .label {
+    font: 400 11px/1.4 var(--ra-mono);
+    letter-spacing: 0.025em;
+  }
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+  }
+  .btn,
+  .action,
+  .primary,
+  .selected,
+  button.field {
+    border: 1px solid var(--ra-line);
+    cursor: pointer;
+    border-radius: 5px;
+    min-height: 32px;
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+  }
+  .btn {
+    background: #fffefa;
+    color: var(--ra-ink);
+  }
+  .btn:hover:not(:disabled),
+  button.field:hover {
+    border-color: #81847a;
+    background: #f2f1e9;
+  }
+  .selected {
+    color: var(--ra-paper);
+    background: var(--ra-ink);
+    border-color: var(--ra-ink);
+  }
+  .action {
+    color: var(--ra-ink);
+    background: #f1f0e8;
+    border-color: #a5a79d;
+  }
+  .action:hover {
+    border-color: var(--ra-rust);
+    background: #ffecd9;
+  }
+  .primary {
+    background: var(--ra-orange);
+    color: var(--ra-ink);
+    border-color: transparent;
+    font-weight: 700;
+  }
+  .primary:hover {
+    background: #ff793f;
+  }
+  .panel,
+  .field,
+  .control {
+    border: 1px solid var(--ra-line);
+    border-radius: 6px;
+  }
+  .field,
+  .control {
+    background: #fffefa;
+  }
+  .field:is(input, select),
+  .control {
+    color: var(--ra-ink);
+  }
+  .control {
+    padding-right: 4px;
+  }
 }
 
-.doom-steel-dark {
-  background-color: #1f2124;
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 0),
-    radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 0);
-  background-size: 6px 6px;
-  background-position: 0 0, 3px 3px;
+/* File and unit controls remain available at every width. */
+.masthead {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 56px);
+  padding: 14px clamp(18px, 2vw, 44px);
+  border-bottom: 1px solid var(--ra-line);
+}
+.product,
+.project-files,
+.file-actions,
+.units,
+.file-trigger,
+.report-trigger,
+.load-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.product {
+  white-space: nowrap;
+}
+.product h1 {
+  font-size: clamp(21px, 1.8vw, 32px);
+  letter-spacing: -0.055em;
+  line-height: 1;
+  font-weight: 700;
+}
+.product h1 span {
+  color: var(--ra-orange);
+}
+.project-files {
+  min-width: 0;
+  flex: 1;
+  gap: 20px;
+}
+.file-trigger,
+.report-trigger,
+.load-trigger {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.file-trigger {
+  max-width: 100%;
+  gap: 8px;
+  font-weight: 400;
+}
+.model-stats {
+  white-space: nowrap;
+  font: 11px var(--ra-mono);
+  color: var(--ra-muted);
+}
+.units {
+  gap: 2px;
+  margin-right: 8px;
+}
+.units button {
+  min-width: 32px;
+}
+.popover {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  overflow: auto;
+  max-height: min(66dvh, 560px);
+  background: var(--ra-paper);
+  box-shadow: 0 8px 28px #18191526;
+  border: 1px solid var(--ra-line);
+  border-radius: 6px;
+}
+.assembly-options {
+  left: 0;
+  width: min(410px, 90vw);
+}
+.assembly-options .field {
+  background: #fff0df;
+  border-color: var(--ra-orange);
 }
 
-/* Chunky 1997 3D Chisel Bevels (Raised Steel Plate) */
-.doom-bevel {
-  border-top: 2px solid #5e6369;
-  border-left: 2px solid #53585e;
-  border-right: 2px solid #121315;
-  border-bottom: 2px solid #0e0f11;
+/* Fixed work area on desktop, document scrolling on shorter screens. */
+.sizer {
+  height: 100dvh;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+}
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(280px, 24vw, 360px) minmax(0, 1fr) clamp(370px, 31vw, 470px);
+  grid-template-areas: 'setup stage results';
+}
+.setup {
+  grid-area: setup;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.setup-tabs {
+  flex: none;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  border-bottom: 1px solid var(--ra-line);
+}
+.setup-tabs button {
+  font-size: 12px;
+  letter-spacing: 0.035em;
+}
+.setup-body,
+.results {
+  overflow-y: auto;
+  min-width: 0;
+}
+.setup-body section,
+.results-body section:not(dialog *) {
+  padding: 18px clamp(16px, 1.4vw, 26px);
+}
+.results {
+  grid-area: results;
+}
+.jump-links {
+  display: none;
+}
+.stage {
+  grid-area: stage;
+  min-height: 0;
+  min-width: 0;
+}
+.viewport {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background: var(--ra-dark);
+  color: var(--ra-paper);
+}
+.viewport-tools,
+.audit-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px;
+  border-bottom: 1px solid #484c46;
+}
+.viewport-tools button {
+  min-width: 30px;
+  text-transform: none;
+  font: 400 12px/1.2 var(--ra-sans);
+  letter-spacing: -0.012em;
+}
+.viewport-tools button svg {
+  width: 14px;
+  height: 14px;
+}
+.viewport-tools .btn,
+.audit-strip .btn {
+  color: var(--ra-paper);
+  background: transparent;
+  border-color: #60635e;
+}
+.viewport-tools .btn:hover:not(:disabled),
+.audit-strip .btn:hover:not(:disabled) {
+  background: #3b3f3a;
+  border-color: #aaa;
+}
+.viewport-tools .selected {
+  color: var(--ra-dark);
+  background: var(--ra-paper);
+}
+.canvas-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #1c1f1c;
+}
+.view-legend {
+  pointer-events: none;
+  position: absolute;
+  inset: 16px 12px auto;
+  font: 11px/1.4 var(--ra-mono);
+  color: #d1d5ce;
+  text-align: center;
+}
+.view-legend strong {
+  color: #ff864f;
+  font-weight: 400;
+}
+.scanlines {
+  background: repeating-linear-gradient(transparent 0 2px, #0004 2px 3px);
+}
+.readings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 20px 0;
+  border-block: 1px solid #484c46;
+}
+.readings > div {
+  text-align: center;
+}
+.readings > div + div {
+  border-left: 1px solid #484c46;
+}
+.readings span {
+  display: block;
+  font: 11px var(--ra-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: #c5c8c0;
+}
+.readings strong {
+  display: block;
+  font-size: clamp(16px, 1.5vw, 30px);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.readings small {
+  font: 11px var(--ra-mono);
+  letter-spacing: normal;
+}
+.limit-ok {
+  color: #9ee1c6;
+}
+.limit-high {
+  color: #ff864f;
+}
+.limit-fail {
+  color: #ff937d;
+}
+.audit-strip {
+  gap: 10px;
+  padding: 12px 16px;
+  color: #c5c8c0;
+  font-size: 12px;
+  border: none;
+}
+.audit-strip span {
+  flex: 1;
+}
+.audit-strip .btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 10px;
 }
 
-/* Sunken CRT / Recessed Steel Well */
-.doom-inset {
-  background-color: #090b0a;
-  border-top: 2px solid #0b0c0d;
-  border-left: 2px solid #0e1012;
-  border-right: 2px solid #494e54;
-  border-bottom: 2px solid #52575e;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+/* Keep the same orange reference for governing checks across instruments. */
+.model-nameplate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.model-specs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 12px 0;
+  border-block: 1px solid var(--ra-line);
+  margin-bottom: 12px;
+}
+.model-specs > div {
+  text-align: center;
+}
+.model-specs > div + div {
+  border-left: 1px solid var(--ra-line);
+}
+.model-specs .uppercase {
+  font-size: 10px;
+}
+.limit-note {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 3px solid var(--ra-orange);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.limit-note .label {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+.axis-reading {
+  padding: 6px 0;
+  font: 11px var(--ra-mono);
+  color: var(--ra-muted);
+}
+.axis-reading > div:first-child {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.axis-key {
+  margin-right: auto;
+  color: var(--ra-ink);
+}
+.axis-reading b {
+  min-width: 43px;
+  text-align: right;
+}
+.meter {
+  height: 5px;
+  background: #d8d9d0;
+}
+.meter > div {
+  height: 100%;
+}
+.instrument {
+  border-radius: 6px;
+  color: var(--ra-paper);
+  background: var(--ra-dark);
+  font-family: var(--ra-mono);
+}
+@media (max-width: 1320px) {
+  .model-stats {
+    display: none;
+  }
+}
+@media (max-width: 1040px) {
+  .masthead {
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    padding: 10px 16px 14px;
+  }
+  .project-files {
+    flex-basis: 100%;
+    order: 2;
+  }
+  .model-stats {
+    display: block;
+  }
+  .sizer {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 2fr) minmax(370px, 3fr);
+    grid-template-areas: 'stage stage' 'setup results';
+  }
+  .stage {
+    height: clamp(510px, 60dvh, 700px);
+  }
+  .setup {
+    border-right: 1px solid var(--ra-line);
+  }
+  .results,
+  .setup-body {
+    overflow: visible;
+  }
+  .jump-links {
+    position: sticky;
+    bottom: 0;
+    background: var(--ra-paper);
+    border-top: 1px solid var(--ra-line);
+    display: flex;
+    z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .jump-links a {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 13px 2px;
+    flex: 1;
+  }
+  .jump-links a:hover {
+    color: var(--ra-rust);
+  }
+  .jump-links a + a {
+    border-left: 1px solid var(--ra-line);
+  }
+}
+@media (max-width: 700px) {
+  .workspace {
+    grid-template-columns: 100%;
+    grid-template-areas: 'stage' 'results' 'setup';
+  }
+  .setup {
+    border: 0;
+    border-top: 1px solid var(--ra-line);
+  }
+  .model-stats {
+    display: none;
+  }
+  .file-actions {
+    width: 100%;
+    gap: 6px;
+  }
+  .report-trigger,
+  .load-trigger {
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .units {
+    margin-right: auto;
+  }
+  .report-options {
+    position: fixed;
+    top: 106px;
+    right: 12px;
+  }
+  .file-trigger {
+    width: 100%;
+  }
+  .project-files > div {
+    width: 100%;
+  }
+  .assembly-options {
+    width: 100%;
+  }
+  .viewport-tools {
+    gap: 8px;
+  }
+  .viewport-tools button {
+    min-height: 36px;
+    min-width: 36px;
+  }
+  .viewport-tools > div {
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .view-legend {
+    inset: 10px 8px auto;
+  }
+  .readings {
+    padding: 12px 0;
+  }
+  .readings span {
+    font-size: 10px;
+  }
+  .readings small {
+    display: block;
+    margin-top: -2px;
+  }
+  .setup-body section,
+  .results-body section:not(dialog *) {
+    padding: 18px 16px;
+  }
+  .stage {
+    height: clamp(480px, 65dvh, 570px);
+  }
+  .btn,
+  .action,
+  .selected,
+  .primary,
+  select,
+  input[type='number'] {
+    min-height: 36px;
+  }
+}
+@media (max-width: 374px) {
+  .report-trigger span {
+    display: none;
+  }
+  .viewport-tools button {
+    padding: 6px;
+    min-width: 32px;
+  }
+  .viewport-tools {
+    padding-inline: 6px;
+  }
+  .model-specs .uppercase {
+    font-size: 9px;
+  }
+  .readings span {
+    letter-spacing: 0;
+  }
 }
 
-/* Chunky Physical 1997 UAC Console Push-Button */
-.doom-btn {
-  background-color: #36393e;
-  color: #dfd9cb;
-  border-top: 2px solid #6b7077;
-  border-left: 2px solid #5c6168;
-  border-right: 2px solid #141618;
-  border-bottom: 2px solid #0e1012;
-  text-shadow: 1px 1px 0 #000000;
-  cursor: pointer;
-  transition: background-color 60ms linear;
+.alternative {
+  margin-top: 12px;
+  padding: 12px;
+  background: #ebebe4;
+  border-radius: 6px;
 }
-
-.doom-btn:hover:not(:disabled) {
-  background-color: #44484f;
-  color: #ffffff;
+.comparison :is(td, th):first-child {
+  position: sticky;
+  left: 0;
+  background: #ebebe4;
 }
-
-.doom-btn:active:not(:disabled),
-.doom-btn-active {
-  background-color: #212326;
-  color: #ffd452;
-  border-top: 2px solid #0e1012;
-  border-left: 2px solid #141618;
-  border-right: 2px solid #5c6168;
-  border-bottom: 2px solid #6b7077;
-  text-shadow: 1px 1px 0 #000000;
+.viewport-tools {
+  min-inline-size: 0;
 }
-
-/* Blood-Red Primary Action Switch (DOOM Big Red Trigger) */
-.doom-btn-blood {
-  background-color: #9e1b12;
-  color: #ffe9b8;
-  border-top: 2px solid #eb4b3b;
-  border-left: 2px solid #d1382a;
-  border-right: 2px solid #3d0905;
-  border-bottom: 2px solid #2b0603;
-  text-shadow: 1px 1px 0 #000000;
-  cursor: pointer;
+.viewport-tools:disabled {
+  opacity: 0.5;
 }
-
-.doom-btn-blood:hover:not(:disabled) {
-  background-color: #bd2116;
-  color: #ffffff;
+@media (min-width: 1041px) and (max-width: 1240px) {
+  .viewport-tools {
+    justify-content: center;
+  }
 }
-
-.doom-btn-blood:active:not(:disabled) {
-  background-color: #78130c;
-  border-top: 2px solid #2b0603;
-  border-left: 2px solid #3d0905;
-  border-right: 2px solid #d1382a;
-  border-bottom: 2px solid #eb4b3b;
+@media (min-width: 1041px) {
+  .viewport-tools .label {
+    padding-inline: 6px;
+  }
 }
-
-/* Brass / Hazard Trigger Button */
-.doom-btn-brass {
-  background-color: #9c6f11;
-  color: #fff6d6;
-  border-top: 2px solid #f0c048;
-  border-left: 2px solid #d9a734;
-  border-right: 2px solid #3d2a04;
-  border-bottom: 2px solid #2b1d02;
-  text-shadow: 1px 1px 0 #000000;
-  cursor: pointer;
-}
-
-.doom-btn-brass:hover:not(:disabled) {
-  background-color: #b88416;
-  color: #ffffff;
-}
-
-/* Classic DOOM Big Red Status Bar Number Text Shadow */
-.doom-num-red {
-  color: #e8261a;
-  text-shadow:
-    2px 2px 0 #000000,
-    -1px -1px 0 #520905;
-}
-
-.doom-num-brass {
-  color: #f0b829;
-  text-shadow:
-    2px 2px 0 #000000,
-    -1px -1px 0 #4d3505;
-}
-
-.doom-num-nukage {
-  color: #36e636;
-  text-shadow:
-    2px 2px 0 #000000,
-    0 0 8px rgba(54, 230, 54, 0.35);
-}
-
-.doom-shadow {
-  text-shadow: 1px 1px 0 #000000;
-}
-
-/* Heavy UAC Yellow/Black Caution Hazard Strip */
-.doom-hazard {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    #c28d13 0px,
-    #c28d13 8px,
-    #18191b 8px,
-    #18191b 16px
-  );
-}
-
-/* 1997 CRT Scanlines */
-.crt-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.28) 0px,
-    rgba(0, 0, 0, 0.28) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-
-/* Chunky 1997 Steel Scrollbars */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: #141517;
-  border-left: 1px solid #090a0b;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #3d4147;
-  border-top: 2px solid #686d75;
-  border-left: 2px solid #595e66;
-  border-right: 2px solid #141618;
-  border-bottom: 2px solid #101214;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #9e1b12;
-}
-
-/* Chunky Recessed 1997 Select Box */
-select.doom-select {
-  -webkit-appearance: none;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpolygon points='2,4 10,4 6,9' fill='%23e6ad20'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 7px center;
-  padding-right: 24px;
-}
-
-/* Chunky 1997 Hardware Slider */
-input[type='range'] {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 8px;
-  background: #090b0a;
-  border-top: 2px solid #070809;
-  border-left: 2px solid #0a0b0d;
-  border-right: 1px solid #494e54;
-  border-bottom: 1px solid #52575e;
-  outline: none;
-}
-
-input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 12px;
-  height: 18px;
-  background: #b82318;
-  border-top: 2px solid #ff6454;
-  border-left: 2px solid #e03c2e;
-  border-right: 2px solid #3a0805;
-  border-bottom: 2px solid #260503;
-  cursor: pointer;
-}
-
-input[type='range']::-webkit-slider-thumb:hover {
-  background: #d92b1e;
-}
-
-/* Chunky 1997 Toggle Checkbox */
-input[type='checkbox'].doom-check {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  background-color: #090b0a;
-  border-top: 2px solid #070809;
-  border-left: 2px solid #0c0d0f;
-  border-right: 2px solid #4f545c;
-  border-bottom: 2px solid #5a6068;
-  display: inline-grid;
-  place-content: center;
-  cursor: pointer;
-}
-
-input[type='checkbox'].doom-check:checked {
-  background-color: #162e16;
-}
-
-input[type='checkbox'].doom-check:checked::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  background-color: #36e636;
-  box-shadow: 0 0 5px #36e636;
+@media (max-width: 374px) {
+  .alternative > div {
+    align-items: start;
+    flex-direction: column;
+  }
+  .comparison :is(th, td):first-child {
+    min-width: 92px;
+    max-width: 112px;
+    white-space: normal;
+  }
 }

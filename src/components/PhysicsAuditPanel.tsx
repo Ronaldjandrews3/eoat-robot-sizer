@@ -30,27 +30,27 @@ const TensorMatrix: React.FC<{
   ] as const;
 
   return (
-    <div className="doom-inset p-3.5">
-      <h4 className="font-pixel text-[10px] uppercase text-[#ffd452]">{title}</h4>
-      <p className="mt-0.5 font-mono text-[10.5px] text-[#8c887d]">{subtitle}</p>
-      <table className="mt-2.5 w-full font-mono text-[12px]">
+    <div className="field p-3.5 min-w-0 overflow-x-auto">
+      <h4 className="section-title">{title}</h4>
+      <p className="mt-0.5 font-mono text-xs text-muted">{subtitle}</p>
+      <table className="mt-2.5 w-full font-mono text-xs">
         <thead>
-          <tr className="border-b border-[#253625] text-[#2ebd2e]">
+          <tr className="border-b border-line text-ok">
             <th className="py-1 text-left">KG·M²</th>
             <th className="py-1 text-right">X</th>
             <th className="py-1 text-right">Y</th>
             <th className="py-1 text-right">Z</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#162116]">
+        <tbody className="divide-y divide-line">
           {rows.map(([axis, a, b, c], rIdx) => (
             <tr key={axis}>
-              <td className="py-1.5 font-bold text-[#ffd452]">{axis}</td>
+              <td className="py-1.5 font-bold text-ink">{axis}</td>
               {[a, b, c].map((val, cIdx) => (
                 <td
                   key={cIdx}
                   className={`py-1.5 text-right ${
-                    rIdx === cIdx ? 'font-bold text-[#36e636]' : 'text-[#8c9e8c]'
+                    rIdx === cIdx ? 'font-bold text-ok' : 'text-muted'
                   }`}
                 >
                   {fmt(val)}
@@ -77,139 +77,131 @@ export const PhysicsAuditPanel: React.FC<PhysicsAuditPanelProps> = ({
   const wpMass = workpiece.enabled ? workpiece.massKg : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4">
-      <div
-        className="doom-steel doom-bevel flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden shadow-[8px_8px_0_rgba(0,0,0,0.9)]"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Exact Inertia Tensor and Physics Audit"
-      >
-        <div className="doom-hazard h-1.5 w-full" />
-        <div className="flex items-center justify-between border-b-2 border-[#121315] bg-[#1b1d20] px-4 py-3">
-          <div>
-            <h3 className="font-pixel text-[12px] uppercase doom-num-brass">
-              3X3 INERTIA TENSOR &amp; KINEMATICS AUDIT
-            </h3>
-            <p className="font-mono text-[10.5px] text-[#36e636]">
-              TONON TETRAHEDRAL SOLVER // STEINER PARALLEL-AXIS SHIFT
-            </p>
+    <dialog
+      ref={(element) => {
+        if (element && !element.open) element.showModal();
+      }}
+      onCancel={onClose}
+      className="bg-paper panel fixed inset-0 m-auto flex max-h-[92dvh] w-[94vw] backdrop:bg-black/60 max-w-3xl flex-col overflow-hidden shadow-xl"
+      aria-label="Exact Inertia Tensor and Physics Audit"
+    >
+      <div className="bg-orange h-1 shrink-0 w-full" />
+      <div className="flex items-center justify-between border-b border-line bg-wash px-4 py-3">
+        <div>
+          <h3 className="section-title">Inertia tensor &amp; kinematics</h3>
+          <p className="font-mono text-xs text-muted">
+            Tonon tetrahedral solver · Steiner parallel-axis shift
+          </p>
+        </div>
+        <button type="button" onClick={onClose} className="btn p-1.5" aria-label="Close">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="space-y-3.5 overflow-y-auto p-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="field p-2.5">
+            <div className="label text-[11px] uppercase text-muted">EOAT MASS</div>
+            <div className="mt-1 label text-[14px] text-ink">
+              {massProps.eoatEffectiveMassKg.toFixed(2)} KG
+            </div>
+            <div className="font-mono text-xs text-muted">
+              {massProps.eoatVolumeCm3.toFixed(0)} CM³
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="doom-btn-blood p-1.5"
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="field p-2.5">
+            <div className="label text-[11px] uppercase text-muted">PART+DRESS</div>
+            <div className="mt-1 label text-[14px] text-ok">
+              {(wpMass + process.dresspackMassKg).toFixed(2)} KG
+            </div>
+            <div className="font-mono text-xs text-muted">
+              {wpMass.toFixed(1)} + {process.dresspackMassKg.toFixed(1)} KG
+            </div>
+          </div>
+          <div className="field p-2.5">
+            <div className="label text-[11px] uppercase text-muted">COG (X,Y,Z)</div>
+            <div className="mt-1 font-mono text-xs font-bold text-ink">
+              ({massProps.cogFlangeMm.map((v) => v.toFixed(0)).join(', ')}) MM
+            </div>
+            <div className="font-mono text-xs text-muted">
+              LR = {massProps.cogLrMm.toFixed(1)} MM
+            </div>
+          </div>
+          <div className="field p-2.5">
+            <div className="label text-[11px] uppercase text-muted">PRINCIPAL I</div>
+            <div className="mt-1 font-mono text-xs font-bold text-ink">
+              {massProps.principalInertias.map((v) => v.toFixed(2)).join('/')}
+            </div>
+            <div className="font-mono text-xs text-muted">KG·M² @ COM</div>
+          </div>
         </div>
 
-        <div className="space-y-3.5 overflow-y-auto p-4">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="doom-inset p-2.5">
-              <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">EOAT MASS</div>
-              <div className="mt-1 font-pixel text-[14px] doom-num-red">
-                {massProps.eoatEffectiveMassKg.toFixed(2)} KG
-              </div>
-              <div className="font-mono text-[10px] text-[#36e636]">
-                {massProps.eoatVolumeCm3.toFixed(0)} CM³
-              </div>
-            </div>
-            <div className="doom-inset p-2.5">
-              <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">PART+DRESS</div>
-              <div className="mt-1 font-pixel text-[14px] doom-num-nukage">
-                {(wpMass + process.dresspackMassKg).toFixed(2)} KG
-              </div>
-              <div className="font-mono text-[10px] text-[#9b968a]">
-                {wpMass.toFixed(1)} + {process.dresspackMassKg.toFixed(1)} KG
-              </div>
-            </div>
-            <div className="doom-inset p-2.5">
-              <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">COG (X,Y,Z)</div>
-              <div className="mt-1 font-mono text-[12px] font-bold text-[#ffd452]">
-                ({massProps.cogFlangeMm.map((v) => v.toFixed(0)).join(', ')}) MM
-              </div>
-              <div className="font-mono text-[10px] text-[#9b968a]">
-                LR = {massProps.cogLrMm.toFixed(1)} MM
-              </div>
-            </div>
-            <div className="doom-inset p-2.5">
-              <div className="font-pixel text-[7.5px] uppercase text-[#9b968a]">PRINCIPAL I</div>
-              <div className="mt-1 font-mono text-[12px] font-bold text-[#ff4233]">
-                {massProps.principalInertias.map((v) => v.toFixed(2)).join('/')}
-              </div>
-              <div className="font-mono text-[10px] text-[#9b968a]">KG·M² @ COM</div>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <TensorMatrix
+            title="INERTIA ABOUT COMBINED COM"
+            subtitle="EOAT CAD SOLIDS + WORKPIECE + DRESSPACK"
+            tensor={massProps.totalInertiaCom}
+          />
+          <TensorMatrix
+            title="INERTIA ABOUT J6 FLANGE (TOOL0)"
+            subtitle="STEINER SHIFT TO (0,0,0) MOUNTING FACE"
+            tensor={massProps.totalInertiaFlange}
+          />
+        </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <TensorMatrix
-              title="INERTIA ABOUT COMBINED COM"
-              subtitle="EOAT CAD SOLIDS + WORKPIECE + DRESSPACK"
-              tensor={massProps.totalInertiaCom}
-            />
-            <TensorMatrix
-              title="INERTIA ABOUT J6 FLANGE (TOOL0)"
-              subtitle="STEINER SHIFT TO (0,0,0) MOUNTING FACE"
-              tensor={massProps.totalInertiaFlange}
-            />
-          </div>
-
-          {activeEval && (
-            <div className="doom-inset p-3.5">
-              <div className="font-pixel text-[9.5px] uppercase text-[#ffd452]">
-                J5 WRIST PIVOT TRANSFER — {activeEval.robot.oem} {activeEval.robot.model}
-              </div>
-              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div className="border border-[#252a25] bg-[#0e120e] p-2.5 font-mono text-[11px]">
-                  <div className="text-[9.5px] text-[#8c9e8c]">
-                    LEVER ARM FROM J5 PIVOT (D6 = {activeEval.robot.d6OffsetMm} MM)
-                  </div>
-                  <div className="mt-1 text-[#d8d2c5]">
-                    L_J5 = √(({massProps.cogLzMm.toFixed(1)} + {activeEval.robot.d6OffsetMm})² +{' '}
-                    {massProps.cogLrMm.toFixed(1)}²) ={' '}
-                    <strong className="text-[#ff4233]">
-                      {Math.hypot(
-                        Math.max(
-                          Math.abs(massProps.cogLzMm + activeEval.robot.d6OffsetMm),
-                          Math.abs(massProps.cogLzMm)
-                        ),
-                        massProps.cogLrMm
-                      ).toFixed(1)}{' '}
-                      MM
-                    </strong>
-                  </div>
+        {activeEval && (
+          <div className="field p-3.5 min-w-0 overflow-x-auto">
+            <div className="label text-[11px] uppercase text-ink">
+              J5 WRIST PIVOT TRANSFER — {activeEval.robot.oem} {activeEval.robot.model}
+            </div>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="border border-line bg-wash p-2.5 font-mono text-xs">
+                <div className="text-[11px] text-muted">
+                  LEVER ARM FROM J5 PIVOT (D6 = {activeEval.robot.d6OffsetMm} MM)
                 </div>
-                <div className="border border-[#252a25] bg-[#0e120e] p-2.5 font-mono text-[11px]">
-                  <div className="text-[9.5px] text-[#8c9e8c]">
-                    WORST-CASE 360° J6 CLOCKING EIGENVALUE @ J5
-                  </div>
-                  <div className="mt-1 text-[#d8d2c5]">
-                    I_J5,MAX ={' '}
-                    <strong className="text-[#36e636]">
-                      {activeEval.checks.j5Inertia.staticValue.toFixed(3)} KG·M²
-                    </strong>{' '}
-                    (FACTORED {activeEval.checks.j5Inertia.factoredValue.toFixed(3)})
-                  </div>
+                <div className="mt-1 text-ink">
+                  L_J5 = √(({massProps.cogLzMm.toFixed(1)} + {activeEval.robot.d6OffsetMm})² +{' '}
+                  {massProps.cogLrMm.toFixed(1)}²) ={' '}
+                  <strong className="text-ink">
+                    {Math.hypot(
+                      Math.max(
+                        Math.abs(massProps.cogLzMm + activeEval.robot.d6OffsetMm),
+                        Math.abs(massProps.cogLzMm)
+                      ),
+                      massProps.cogLrMm
+                    ).toFixed(1)}{' '}
+                    MM
+                  </strong>
+                </div>
+              </div>
+              <div className="border border-line bg-wash p-2.5 font-mono text-xs">
+                <div className="text-[11px] text-muted">
+                  WORST-CASE 360° J6 CLOCKING EIGENVALUE @ J5
+                </div>
+                <div className="mt-1 text-ink">
+                  I_J5,MAX ={' '}
+                  <strong className="text-ok">
+                    {activeEval.checks.j5Inertia.staticValue.toFixed(3)} KG·M²
+                  </strong>{' '}
+                  (FACTORED {activeEval.checks.j5Inertia.factoredValue.toFixed(3)})
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        <div className="field flex items-start gap-2.5 p-3 font-mono text-xs leading-relaxed text-muted">
+          {massProps.allPartsWatertight ? (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ok" />
+          ) : (
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
           )}
-
-          <div className="doom-inset flex items-start gap-2.5 p-3 font-mono text-[11px] leading-relaxed text-[#a6a095]">
-            {massProps.allPartsWatertight ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#36e636]" />
-            ) : (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ffd452]" />
-            )}
-            <p>
-              ALL TRIANGLE MESHES ARE MEAN-VERTEX SHIFTED PRIOR TO SIGNED TETRAHEDRAL INTEGRATION
-              TO PREVENT FLOATING-POINT CANCELLATION IN VEHICLE/PLANT COORDINATES. CONFIRM FINAL
-              DUTY KINEMATICS IN OEM SOFTWARE (FANUC PAYLOAD CHECKER, ABB ROBOTLOAD, KUKA.LOAD).
-            </p>
-          </div>
+          <p>
+            The solver centers each mesh before integration to reduce floating-point errors in plant
+            coordinates. Confirm final motion and loads in the manufacturer’s software.
+          </p>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };
