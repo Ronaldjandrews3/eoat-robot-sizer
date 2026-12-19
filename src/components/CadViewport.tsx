@@ -21,10 +21,7 @@ import {
   resolveEffectiveFlange,
   UNIT_TO_METERS,
 } from '../engine/massProperties';
-import {
-  buildArticulatedRobotRig,
-  type ArticulatedRobotRig,
-} from '../engine/robotVisualizer';
+import { buildArticulatedRobotRig, type ArticulatedRobotRig } from '../engine/robotVisualizer';
 import type {
   AssemblyMassProperties,
   CadUnit,
@@ -34,7 +31,6 @@ import type {
   Vec3,
   WorkpieceConfig,
 } from '../types/cad';
-import { DoomStatusFace } from './DoomStatusFace';
 
 type DisplayMode = 'solid' | 'xray' | 'wireframe';
 export type ViewportStageMode = 'robot' | 'eoat';
@@ -73,12 +69,12 @@ function makeMaterialStyle(
     color.setHex(0x4a4d52);
   }
 
-  const emissive = highlighted ? new THREE.Color(0xe8261a) : new THREE.Color(0x000000);
+  const emissive = highlighted ? new THREE.Color(0xff571d) : new THREE.Color(0x000000);
   const emissiveIntensity = highlighted ? 0.55 : 0;
 
   if (displayMode === 'wireframe') {
     return new THREE.MeshStandardMaterial({
-      color: highlighted ? 0xff4233 : included ? 0x36e636 : 0x5c6370,
+      color: highlighted ? 0xff4233 : included ? 0x62d7bf : 0x5c6370,
       wireframe: true,
       roughness: 0.6,
       metalness: 0.1,
@@ -162,17 +158,16 @@ export const CadViewport: React.FC<CadViewportProps> = ({
   const hoverMarkerRef = useRef<THREE.Group | null>(null);
   const robotRigRef = useRef<ArticulatedRobotRig | null>(null);
   const pickMeshesRef = useRef<THREE.Mesh[]>([]);
-  const meshPartMapRef = useRef<Map<THREE.Object3D, { partId: string; name: string }>>(
-    new Map()
-  );
+  const meshPartMapRef = useRef<Map<THREE.Object3D, { partId: string; name: string }>>(new Map());
   const partMaterialMapRef = useRef<Map<string, THREE.MeshStandardMaterial>>(new Map());
 
+  const [noWebGL, setNoWebGL] = useState(false);
   const [stageMode, setStageMode] = useState<ViewportStageMode>('robot');
   const [animateWrist, setAnimateWrist] = useState(false);
   const [showReachDome, setShowReachDome] = useState(false);
   const [showInertiaEllipsoid, setShowInertiaEllipsoid] = useState(false);
   const [displayMode, setDisplayMode] = useState<DisplayMode>('solid');
-  const [crtOverlay, setCrtOverlay] = useState(false);
+  const [scanlines, setScanlines] = useState(false);
   const [showOverlays, setShowOverlays] = useState(true);
   const [showWorkpiece, setShowWorkpiece] = useState(true);
   const [dragActive, setDragActive] = useState(false);
@@ -263,7 +258,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
     []
   );
 
-  // Initialize Three.js Phobos Hangar Bunker Scene
+  // Initialize the Three.js scene
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
@@ -278,7 +273,14 @@ export const CadViewport: React.FC<CadViewportProps> = ({
     camera.position.set(2.8, -3.5, 1.8);
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      // The independent load calculations and file exports still work without a GPU.
+      setNoWebGL(true);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
@@ -297,7 +299,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
     controls.screenSpacePanning = true;
     controlsRef.current = controls;
 
-    // 1997 Phobos Bunker Lighting: harsh industrial overhead tungsten + Mars blood-red rim + subtle nukage bounce
+    // A neutral fill keeps distinct OEM liveries legible on charcoal.
     const hemi = new THREE.HemisphereLight(0xffe8cc, 0x1a1514, 0.55);
     scene.add(hemi);
 
@@ -319,9 +321,9 @@ export const CadViewport: React.FC<CadViewportProps> = ({
     fillLight.position.set(-4.5, 3.0, 3.0);
     scene.add(fillLight);
 
-    const marsRimLight = new THREE.DirectionalLight(0xe8261a, 0.72);
-    marsRimLight.position.set(-2.5, 4.5, 1.0);
-    scene.add(marsRimLight);
+    const rimLight = new THREE.DirectionalLight(0xf5f3e4, 0.65);
+    rimLight.position.set(-2.5, 4.5, 1.0);
+    scene.add(rimLight);
 
     const rootStage = new THREE.Group();
     const robotGroup = new THREE.Group();
@@ -340,7 +342,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
       new THREE.Mesh(
         new THREE.RingGeometry(0.022, 0.034, 8),
         new THREE.MeshBasicMaterial({
-          color: 0xe8261a,
+          color: 0xff571d,
           side: THREE.DoubleSide,
           depthTest: false,
         })
@@ -629,12 +631,12 @@ export const CadViewport: React.FC<CadViewportProps> = ({
   useEffect(() => {
     for (const [partId, mat] of partMaterialMapRef.current.entries()) {
       const active = partId === highlightedPartId;
-      mat.emissive.setHex(active ? 0xe8261a : 0x000000);
+      mat.emissive.setHex(active ? 0xff571d : 0x000000);
       mat.emissiveIntensity = active ? 0.55 : 0;
     }
   }, [highlightedPartId]);
 
-  // Rebuild engineering overlays & Phobos iron grate deck
+  // Rebuild engineering overlays and the floor grid
   useEffect(() => {
     const overlayGroup = overlayGroupRef.current;
     const floorGroup = floorGroupRef.current;
@@ -660,12 +662,12 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         ? Math.max(4.4, Math.ceil(reachM * 2.5))
         : Math.max(0.8, Math.ceil(maxDim * 2.4 * 5) / 5);
 
-    // Classic Phobos Bunker Industrial Rust/Iron Floor Grid
+    // Scale the reference grid to the assembly
     const grid = new THREE.GridHelper(
       gridSize,
       stageMode === 'robot' ? 24 : 20,
-      0x5c3628,
-      0x292524
+      0x75796f,
+      0x414640
     );
     grid.rotation.x = Math.PI / 2;
     grid.position.set(
@@ -747,20 +749,41 @@ export const CadViewport: React.FC<CadViewportProps> = ({
 
         const axisLen = Math.max(0.06, Math.min(0.24, maxDim * 0.18));
         flangeAssembly.add(
-          new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), axisLen * 0.72, 0xe8261a, axisLen * 0.15, axisLen * 0.075),
-          new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), axisLen * 0.72, 0x36e636, axisLen * 0.15, axisLen * 0.075),
-          new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), axisLen * 1.15, 0xffd452, axisLen * 0.16, axisLen * 0.08)
+          new THREE.ArrowHelper(
+            new THREE.Vector3(1, 0, 0),
+            new THREE.Vector3(),
+            axisLen * 0.72,
+            0xff571d,
+            axisLen * 0.15,
+            axisLen * 0.075
+          ),
+          new THREE.ArrowHelper(
+            new THREE.Vector3(0, 1, 0),
+            new THREE.Vector3(),
+            axisLen * 0.72,
+            0x62d7bf,
+            axisLen * 0.15,
+            axisLen * 0.075
+          ),
+          new THREE.ArrowHelper(
+            new THREE.Vector3(0, 0, 1),
+            new THREE.Vector3(),
+            axisLen * 1.15,
+            0xffd452,
+            axisLen * 0.16,
+            axisLen * 0.08
+          )
         );
         overlayGroup.add(flangeAssembly);
       }
 
-      // Combined Center of Gravity (CoG) Marker + Blood-Red Lever Vector
+      // Combined Center of Gravity (CoG) Marker + Lever Vector
       const totalCogCad = flangeToCad(massProps.totalComFlangeM);
       const markerR = Math.max(0.009, Math.min(0.028, maxDim * 0.017));
 
       const cogSphere = new THREE.Mesh(
         new THREE.SphereGeometry(markerR, 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0xe8261a, depthTest: false })
+        new THREE.MeshBasicMaterial({ color: 0xff571d, depthTest: false })
       );
       cogSphere.position.copy(totalCogCad);
       cogSphere.renderOrder = 22;
@@ -782,7 +805,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
 
       const leverLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([origin, totalCogCad]),
-        new THREE.LineBasicMaterial({ color: 0xe8261a, depthTest: false })
+        new THREE.LineBasicMaterial({ color: 0xff571d, depthTest: false })
       );
       leverLine.renderOrder = 20;
       overlayGroup.add(leverLine);
@@ -814,7 +837,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
       }
     }
 
-    // Nukage-Green Workpiece Ghost
+    // Workpiece preview
     if (showWorkpiece && workpiece.enabled && workpiece.massKg > 0) {
       const wpPosCad = flangeToCad([
         massProps.resolvedWorkpieceComMm[0] * 0.001,
@@ -846,7 +869,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         new THREE.Mesh(
           wpGeom,
           new THREE.MeshStandardMaterial({
-            color: 0x36e636,
+            color: 0x62d7bf,
             transparent: true,
             opacity: 0.14,
             depthWrite: false,
@@ -856,7 +879,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         new THREE.LineSegments(
           new THREE.EdgesGeometry(wpGeom),
           new THREE.LineBasicMaterial({
-            color: 0x36e636,
+            color: 0x62d7bf,
             transparent: true,
             opacity: 0.78,
           })
@@ -865,7 +888,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
       overlayGroup.add(wpGroup);
     }
 
-    const fitKey = `${model.id}|${unit}|${stageMode}|${stageMode === 'robot' ? activeRobot?.id ?? 'none' : 'eoat'}`;
+    const fitKey = `${model.id}|${unit}|${stageMode}|${stageMode === 'robot' ? (activeRobot?.id ?? 'none') : 'eoat'}`;
     if (lastFitKeyRef.current !== fitKey) {
       lastFitKeyRef.current = fitKey;
       fitCameraToStage('iso', stageMode);
@@ -906,78 +929,82 @@ export const CadViewport: React.FC<CadViewportProps> = ({
 
   return (
     <div
-      className="flex h-[560px] w-full flex-col overflow-hidden bg-[#0e0b0a] lg:h-full"
+      className="viewport"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      {/* Top 1997 UAC Hangar Bay Viewport Control Strip */}
-      <div className="doom-steel-dark flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0d0e0f] px-2.5 py-1.5">
+      <fieldset className="viewport-tools" disabled={noWebGL} aria-label="3D controls">
         {/* Left switches */}
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             disabled={!activeRobot}
+            aria-pressed={stageMode === 'robot'}
             onClick={() => setStageMode('robot')}
-            className={`flex items-center gap-1 px-2 py-1 font-pixel text-[9px] uppercase disabled:opacity-40 ${
-              stageMode === 'robot' ? 'doom-btn-blood' : 'doom-btn'
+            className={`flex items-center gap-1 px-2 py-1 label text-[11px] uppercase disabled:opacity-40 ${
+              stageMode === 'robot' ? 'primary' : 'btn'
             }`}
           >
             <Bot className="h-3 w-3" />
-            <span>ROBOT BAY</span>
+            <span>Robot</span>
           </button>
 
           <button
             type="button"
+            aria-pressed={stageMode === 'eoat'}
             onClick={() => {
               setStageMode('eoat');
               setAnimateWrist(false);
             }}
-            className={`flex items-center gap-1 px-2 py-1 font-pixel text-[9px] uppercase ${
-              stageMode === 'eoat' ? 'doom-btn-blood' : 'doom-btn'
+            className={`flex items-center gap-1 px-2 py-1 label text-[11px] uppercase ${
+              stageMode === 'eoat' ? 'primary' : 'btn'
             }`}
           >
             <Box className="h-3 w-3" />
-            <span>EOAT CAD</span>
+            <span>Tool</span>
           </button>
 
           {stageMode === 'robot' && activeRobot && (
             <>
-              <div className="mx-0.5 h-5 w-[2px] border-l border-[#0e0f10] border-r border-[#494d54]" />
+              <div className="mx-0.5 h-5 w-px bg-[#686b64]" />
               <button
                 type="button"
+                aria-pressed={animateWrist}
                 onClick={() => setAnimateWrist((v) => !v)}
-                className={`flex items-center gap-1 px-2 py-1 font-pixel text-[9px] uppercase ${
-                  animateWrist ? 'doom-btn-brass' : 'doom-btn'
+                className={`flex items-center gap-1 px-2 py-1 label text-[11px] uppercase ${
+                  animateWrist ? 'action' : 'btn'
                 }`}
               >
                 {animateWrist ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-                <span>{animateWrist ? 'HALT' : 'CYCLE'}</span>
+                <span>{animateWrist ? 'Pause' : 'Cycle'}</span>
               </button>
               <button
                 type="button"
+                aria-pressed={showReachDome}
                 onClick={() => setShowReachDome((v) => !v)}
-                className={`flex items-center gap-1 px-2 py-1 font-pixel text-[9px] uppercase ${
-                  showReachDome ? 'doom-btn-active' : 'doom-btn'
+                className={`flex items-center gap-1 px-2 py-1 label text-[11px] uppercase ${
+                  showReachDome ? 'selected' : 'btn'
                 }`}
                 title="Toggle spherical reach envelope"
               >
                 <Globe className="h-3 w-3" />
-                <span>REACH</span>
+                <span>Reach</span>
               </button>
             </>
           )}
 
           {stageMode === 'eoat' && (
             <>
-              <div className="mx-0.5 h-5 w-[2px] border-l border-[#0e0f10] border-r border-[#494d54]" />
+              <div className="mx-0.5 h-5 w-px bg-[#686b64]" />
               {(['solid', 'xray', 'wireframe'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
+                  aria-pressed={displayMode === m}
                   onClick={() => setDisplayMode(m)}
-                  className={`px-2 py-1 font-pixel text-[8.5px] uppercase ${
-                    displayMode === m ? 'doom-btn-active' : 'doom-btn'
+                  className={`px-2 py-1 label text-[11px] uppercase ${
+                    displayMode === m ? 'selected' : 'btn'
                   }`}
                 >
                   {m === 'wireframe' ? 'WIRE' : m === 'xray' ? 'XRAY' : 'SOLID'}
@@ -991,67 +1018,75 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         <div className="flex items-center gap-1">
           <button
             type="button"
+            aria-pressed={showOverlays}
             onClick={() => setShowOverlays((v) => !v)}
-            className={`p-1.5 ${showOverlays ? 'doom-btn-active' : 'doom-btn'}`}
+            className={`p-1.5 ${showOverlays ? 'selected' : 'btn'}`}
             title="Toggle CoG Vector & Flange"
           >
             <Target className="h-3 w-3" />
           </button>
           <button
             type="button"
+            aria-pressed={showInertiaEllipsoid}
             onClick={() => setShowInertiaEllipsoid((v) => !v)}
-            className={`p-1.5 ${showInertiaEllipsoid ? 'doom-btn-active' : 'doom-btn'}`}
+            className={`p-1.5 ${showInertiaEllipsoid ? 'selected' : 'btn'}`}
             title="Toggle 3D Inertia Ellipsoid"
           >
             <Activity className="h-3 w-3" />
           </button>
           <button
             type="button"
+            aria-pressed={showWorkpiece}
             onClick={() => setShowWorkpiece((v) => !v)}
-            className={`p-1.5 ${showWorkpiece ? 'doom-btn-active' : 'doom-btn'}`}
+            className={`p-1.5 ${showWorkpiece ? 'selected' : 'btn'}`}
             title="Toggle Workpiece Ghost"
           >
             <Box className="h-3 w-3" />
           </button>
           <button
             type="button"
-            onClick={() => setCrtOverlay((v) => !v)}
-            className={`px-2 py-1 font-pixel text-[8.5px] uppercase ${
-              crtOverlay ? 'doom-btn-active' : 'doom-btn'
-            }`}
-            title="Toggle 1997 CRT Scanline Filter"
+            aria-pressed={scanlines}
+            onClick={() => setScanlines((v) => !v)}
+            className={`px-2 py-1 label text-[11px] uppercase ${scanlines ? 'selected' : 'btn'}`}
+            title="Toggle scanlines"
           >
-            CRT
+            Lines
           </button>
           <button
             type="button"
             onClick={() => fitCameraToStage('iso')}
-            className="doom-btn p-1.5"
+            className="btn p-1.5"
             title="Reset Camera Fit"
           >
             <Maximize2 className="h-3 w-3" />
           </button>
           <button
             type="button"
+            aria-pressed={pickFaceMode}
             onClick={() => onTogglePickFace(!pickFaceMode)}
-            className={`flex items-center gap-1 px-2 py-1 font-pixel text-[9px] uppercase ${
-              pickFaceMode ? 'doom-btn-blood' : 'doom-btn-brass'
+            className={`flex items-center gap-1 px-2 py-1 label text-[11px] uppercase ${
+              pickFaceMode ? 'primary' : 'action'
             }`}
           >
             <Crosshair className="h-3 w-3" />
-            <span className="hidden sm:inline">{pickFaceMode ? 'PICKING' : 'PICK FACE'}</span>
+            <span>{pickFaceMode ? 'Picking' : 'Pick face'}</span>
           </button>
         </div>
-      </div>
+      </fieldset>
 
-      {/* Main 3D Phobos Bunker Canvas */}
-      <div
-        className="relative flex-1 overflow-hidden"
-        style={{
-          background:
-            'radial-gradient(ellipse at 50% 44%, #211613 0%, #141111 54%, #090808 100%)',
-        }}
-      >
+      <div className="canvas-area">
+        {noWebGL && (
+          <div
+            role="status"
+            className="absolute inset-0 flex flex-col items-center justify-center text-center px-6"
+          >
+            <h2 className="text-xl font-bold">3D view unavailable</h2>
+            <p className="text-sm max-w-xs mt-2">
+              WebGL 2 is required to view the model and select a face. Use the flange presets to
+              continue sizing.
+            </p>
+          </div>
+        )}
         <div
           ref={mountRef}
           className={`h-full w-full ${
@@ -1059,126 +1094,105 @@ export const CadViewport: React.FC<CadViewportProps> = ({
           }`}
         />
 
-        {crtOverlay && (
-          <div className="crt-scanlines pointer-events-none absolute inset-0 z-10 opacity-70" />
+        {scanlines && (
+          <div className="scanlines pointer-events-none absolute inset-0 z-10 opacity-70" />
         )}
 
-        {/* Top-left Phobos Hangar Stencil Readout */}
-        <div className="pointer-events-none absolute left-2.5 top-2.5 z-10">
+        <div className="view-legend">
           {hoveredPartLabel && !pickFaceMode ? (
-            <div className="doom-inset border-[#e8261a] px-2.5 py-1 font-mono text-[11px] text-[#ffd452]">
-              TARGET: <strong className="text-[#ff4233]">{hoveredPartLabel.name}</strong> //{' '}
-              {hoveredPartLabel.material} // {hoveredPartLabel.massKg.toFixed(2)} KG
+            <div>
+              <strong>{hoveredPartLabel.name}</strong> // {hoveredPartLabel.material} //{' '}
+              {hoveredPartLabel.massKg.toFixed(2)} KG
             </div>
           ) : stageMode === 'robot' && activeRobot && !pickFaceMode ? (
-            <div className="doom-inset px-2.5 py-1 font-mono text-[11px] text-[#36e636]">
-              UNIT: <strong className="text-[#ffd452]">{activeRobot.oem} {activeRobot.model}</strong>{' '}
-              // R={activeRobot.reachMm}MM // D6={activeRobot.d6OffsetMm}MM
+            <div>
+              <strong>
+                {activeRobot.oem} {activeRobot.model}
+              </strong>{' '}
+              · R {activeRobot.reachMm} mm · D6 {activeRobot.d6OffsetMm} mm
             </div>
           ) : null}
         </div>
 
-        {pickFaceMode && (
-          <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 doom-btn-blood px-3 py-1 font-pixel text-[9.5px] uppercase">
-            CLICK ROBOT MOUNTING PLATE ON 3D EOAT
+        {pickFaceMode && !noWebGL && (
+          <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 primary px-3 py-1 label text-[11px] uppercase">
+            Select the mounting plate on the tool
           </div>
         )}
 
         {/* Drag-and-Drop Curtain */}
         {dragActive && (
-          <div className="pointer-events-none absolute inset-2 z-20 flex flex-col items-center justify-center border-2 border-dashed border-[#e8261a] bg-[#0a0808]/95">
-            <Upload className="h-9 w-9 text-[#e8261a]" />
-            <p className="mt-2 font-pixel text-sm uppercase doom-num-brass">
-              DROP EOAT CAD FILE INTO BAY
-            </p>
-            <p className="mt-1 font-mono text-xs text-[#36e636]">
+          <div className="pointer-events-none absolute inset-2 z-20 flex flex-col items-center justify-center border-2 border-dashed border-orange bg-paper/95">
+            <Upload className="h-9 w-9 text-fail" />
+            <p className="mt-2 label text-sm uppercase text-ink">Drop a CAD file to open it</p>
+            <p className="mt-1 font-mono text-xs text-ok">
               .STEP · .STP · .IGES · .IGS · .STL · .OBJ · .3MF · .GLB
             </p>
           </div>
         )}
 
         {isLoading && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0a0808]/92">
-            <div className="h-7 w-7 animate-spin border-2 border-[#e8261a] border-t-[#ffd452]" />
-            <p className="mt-3 font-pixel text-xs uppercase doom-num-brass">
-              TESSELLATING CAD B-REP…
-            </p>
-            <p className="mt-1 font-mono text-[11px] text-[#36e636]">
-              OPENCASCADE WASM ENGINE ACTIVE
-            </p>
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-paper/95">
+            <div className="h-7 w-7 animate-spin border-2 rounded-full! border-orange border-t-ink" />
+            <p className="mt-3 label text-xs uppercase text-ink">TESSELLATING CAD B-REP…</p>
+            <p className="mt-1 font-mono text-xs text-ok">OPENCASCADE WASM ENGINE ACTIVE</p>
           </div>
         )}
 
         {errorMessage && (
-          <div className="absolute bottom-3 left-3 right-3 z-20 doom-inset border-[#e8261a] bg-[#240605] px-3 py-2 font-mono text-xs text-[#ff7366]">
+          <div className="absolute bottom-3 left-3 right-3 z-20 field border-orange bg-alert px-3 py-2 font-mono text-xs text-fail">
             ERROR: {errorMessage}
           </div>
         )}
       </div>
 
-      {/* ========================================================================
-          CLASSIC 1997 DOOM STBAR — RIVETED STEEL BOTTOM TELEMETRY STATUS BAR
-         ======================================================================== */}
-      <div className="doom-steel doom-bevel grid shrink-0 grid-cols-5 items-stretch divide-x-2 divide-[#141618] border-t-2 border-[#636870]">
-        {/* STBAR Bay 1: TOTAL PAYLOAD */}
-        <div className="flex flex-col items-center justify-center px-2 py-1.5 text-center">
-          <div className="font-pixel text-[18px] leading-none doom-num-red sm:text-[21px]">
-            {massProps.totalMassKg.toFixed(1)}
-          </div>
-          <div className="mt-1 font-pixel text-[8px] uppercase tracking-wider text-[#b5afa2] doom-shadow">
-            PAYLOAD KG
-          </div>
+      <div className="readings">
+        <div>
+          <span>Total load</span>
+          <strong>
+            {massProps.totalMassKg.toFixed(2)} <small>kg</small>
+          </strong>
         </div>
-
-        {/* STBAR Bay 2: PEAK LOAD % */}
-        <div className="flex flex-col items-center justify-center px-2 py-1.5 text-center">
-          <div
-            className={`font-pixel text-[18px] leading-none sm:text-[21px] ${
-              !passedAll || peakPct > 100.001
-                ? 'doom-num-red'
-                : peakPct >= 70
-                  ? 'doom-num-brass'
-                  : 'doom-num-nukage'
-            }`}
+        <div>
+          <span>Peak load</span>
+          <strong
+            className={
+              !activeEval
+                ? ''
+                : !passedAll || peakPct > 100.001
+                  ? 'limit-fail'
+                  : peakPct >= 70
+                    ? 'limit-high'
+                    : 'limit-ok'
+            }
           >
-            {peakPct.toFixed(0)}%
-          </div>
-          <div className="mt-1 font-pixel text-[8px] uppercase tracking-wider text-[#b5afa2] doom-shadow">
-            WRIST LOAD
-          </div>
+            {activeEval ? `${peakPct.toFixed(1)}%` : '—'}
+          </strong>
         </div>
-
-        {/* STBAR Bay 3 (CENTER): ICONIC REACTIVE PIXEL-ART DOOM HELMET PORTRAIT */}
-        <div className="flex items-center justify-center bg-[#232528] px-1.5 py-1">
-          <DoomStatusFace utilizationPct={peakPct} passedAll={passedAll} />
+        <div>
+          <span>CoG Lz/Lr</span>
+          <strong>
+            {massProps.cogLzMm.toFixed(0)}/{massProps.cogLrMm.toFixed(0)} <small>mm</small>
+          </strong>
         </div>
-
-        {/* STBAR Bay 4: COG Lz / Lr */}
-        <div className="flex flex-col items-center justify-center px-2 py-1.5 text-center">
-          <div className="font-pixel text-[14px] leading-none doom-num-brass sm:text-[16px]">
-            {massProps.cogLzMm.toFixed(0)}/{massProps.cogLrMm.toFixed(0)}
-          </div>
-          <div className="mt-1 font-pixel text-[8px] uppercase tracking-wider text-[#b5afa2] doom-shadow">
-            COG LZ/LR MM
-          </div>
+        <div>
+          <span>J6 inertia</span>
+          <strong>
+            {massProps.totalInertiaFlange.izz.toFixed(2)} <small>kg·m²</small>
+          </strong>
         </div>
-
-        {/* STBAR Bay 5: J6 INERTIA + 3x3 TENSOR BUTTON */}
-        <div className="flex flex-col items-center justify-center gap-1 px-2 py-1.5 text-center">
-          <div className="font-pixel text-[14px] leading-none doom-num-red sm:text-[16px]">
-            {massProps.totalInertiaFlange.izz.toFixed(2)}
-            <span className="ml-0.5 font-mono text-[9px] text-[#b5afa2]">KG·M²</span>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenPhysicsAudit}
-            className="doom-btn flex items-center gap-1 px-2 py-0.5 font-pixel text-[7.5px] uppercase text-[#ffd452]"
-            title="Open exact 3x3 inertia tensor audit"
-          >
-            <Calculator className="h-2.5 w-2.5" />
-            <span>3X3 TENSOR</span>
-          </button>
-        </div>
+      </div>
+      <div className="audit-strip">
+        <span>Illustrative model · Verify with the manufacturer</span>
+        <button
+          type="button"
+          onClick={onOpenPhysicsAudit}
+          className="btn"
+          title="Open exact 3x3 inertia tensor audit"
+        >
+          <Calculator size={14} />
+          3×3 tensor
+        </button>
       </div>
     </div>
   );

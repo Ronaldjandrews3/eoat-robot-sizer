@@ -68,9 +68,8 @@ export const RobotCompareModal: React.FC<RobotCompareModalProps> = ({
       render: (ev) => ev.robot.isoFlange.replace('ISO 9409-1-', 'ISO '),
     },
     {
-      label: 'ARMOR / CLEANROOM',
-      render: (ev) =>
-        `${ev.robot.ipRating}${ev.robot.cleanroomCapable ? ' · CLEAN' : ''}`,
+      label: 'IP / CLEANROOM',
+      render: (ev) => `${ev.robot.ipRating}${ev.robot.cleanroomCapable ? ' · CLEAN' : ''}`,
     },
     {
       label: 'ROBOT MASS',
@@ -82,110 +81,95 @@ export const RobotCompareModal: React.FC<RobotCompareModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4">
-      <div
-        className="doom-steel doom-bevel flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden shadow-[8px_8px_0_rgba(0,0,0,0.9)]"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Cross-OEM Robot Comparison"
-      >
-        <div className="doom-hazard h-1.5 w-full" />
-        <div className="flex items-center justify-between border-b-2 border-[#121315] bg-[#1b1d20] px-4 py-3">
-          <div>
-            <h3 className="font-pixel text-[12px] uppercase doom-num-brass">
-              CROSS-OEM DEATHMATCH COMPARISON
-            </h3>
-            <p className="font-mono text-[10.5px] text-[#36e636]">
-              TOP PASSING EQUIVALENTS EVALUATED ON ACTIVE EOAT CAD
-            </p>
-          </div>
-          <button type="button" onClick={onClose} className="doom-btn-blood p-1.5">
-            <X className="h-4 w-4" />
-          </button>
+    <dialog
+      ref={(element) => {
+        if (element && !element.open) element.showModal();
+      }}
+      onCancel={onClose}
+      className="bg-paper panel fixed inset-0 m-auto flex max-h-[92dvh] w-[94vw] backdrop:bg-black/60 max-w-4xl flex-col overflow-hidden shadow-xl"
+      aria-label="Cross-OEM Robot Comparison"
+    >
+      <div className="bg-orange h-1 shrink-0 w-full" />
+      <div className="flex items-center justify-between border-b border-line bg-wash px-4 py-3">
+        <div>
+          <h3 className="section-title">Compare robots</h3>
+          <p className="font-mono text-xs text-muted">Passing candidates for this assembly</p>
         </div>
+        <button type="button" aria-label="Close comparison" onClick={onClose} className="btn p-1.5">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
 
-        <div className="overflow-auto p-3">
-          {list.length === 0 ? (
-            <div className="doom-inset p-8 text-center font-mono text-xs text-[#8c887d]">
-              NO PASSING UNITS AVAILABLE TO COMPARE.
-            </div>
-          ) : (
-            <table className="doom-inset w-full border-collapse text-left font-mono text-[12px]">
-              <thead>
-                <tr className="border-b-2 border-[#2a2e33] bg-[#15171a]">
-                  <th className="w-44 px-3 py-2.5 font-pixel text-[8.5px] uppercase text-[#ffd452]">
-                    METRIC
-                  </th>
-                  {list.map((ev) => {
-                    const isBest = ev.robot.id === recommendedId;
-                    return (
-                      <th
-                        key={ev.robot.id}
-                        className="border-l-2 border-[#23262b] px-3 py-2.5 align-top"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 text-[10.5px] uppercase text-[#9b968a]">
-                            <span
-                              className="h-2.5 w-2.5"
-                              style={{ backgroundColor: OEM_COLORS[ev.robot.oem] }}
-                            />
-                            <span>{ev.robot.oem}</span>
-                          </div>
-                          {isBest && (
-                            <span className="bg-[#b81e14] px-1.5 py-0.5 font-pixel text-[7.5px] text-[#fff3c4]">
-                              #1
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-1 font-pixel text-[12px] uppercase doom-num-brass">
-                          {ev.robot.model}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onSelectRobot(ev.robot.id);
-                            onClose();
-                          }}
-                          className="doom-btn mt-2 inline-flex items-center gap-1 px-2 py-0.5 font-pixel text-[8px] uppercase text-[#36e636]"
-                        >
-                          <Check className="h-3 w-3" /> MOUNT 3D
-                        </button>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#1a1f1a]">
-                {rows.map((row) => {
-                  const bestId = row.highlightBest ? row.highlightBest(list) : null;
+      <div className="overflow-auto p-3">
+        {list.length === 0 ? (
+          <div className="field p-8 text-center font-mono text-xs text-muted">
+            NO PASSING UNITS AVAILABLE TO COMPARE.
+          </div>
+        ) : (
+          <table className="comparison field w-full min-w-max border-collapse text-left font-mono text-xs">
+            <thead>
+              <tr className="border-b border-line bg-wash">
+                <th className="w-44 px-3 py-2.5 label text-[11px] uppercase text-ink">METRIC</th>
+                {list.map((ev) => {
+                  const isBest = ev.robot.id === recommendedId;
                   return (
-                    <tr key={row.label} className="hover:bg-[#131813]">
-                      <td className="px-3 py-2 text-[11px] font-bold text-[#a6a095]">
-                        {row.label}
-                      </td>
-                      {list.map((ev) => {
-                        const isHighlighted = bestId === ev.robot.id;
-                        return (
-                          <td
-                            key={ev.robot.id}
-                            className={`border-l-2 border-[#1a1f1a] px-3 py-2 ${
-                              isHighlighted
-                                ? 'bg-[#102910] font-bold text-[#36e636]'
-                                : 'text-[#d8d2c5]'
-                            }`}
-                          >
-                            {row.render(ev)}
-                          </td>
-                        );
-                      })}
-                    </tr>
+                    <th key={ev.robot.id} className="border-l border-line px-3 py-2.5 align-top">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-xs uppercase text-muted">
+                          <span
+                            className="h-2.5 w-2.5"
+                            style={{ backgroundColor: OEM_COLORS[ev.robot.oem] }}
+                          />
+                          <span>{ev.robot.oem}</span>
+                        </div>
+                        {isBest && (
+                          <span className="bg-ink px-1.5 py-0.5 label text-[11px] text-paper">
+                            #1
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1 label text-xs uppercase text-ink">{ev.robot.model}</div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectRobot(ev.robot.id);
+                          onClose();
+                        }}
+                        className="btn mt-2 inline-flex items-center gap-1 px-2 py-0.5 label text-[11px] uppercase text-ok"
+                      >
+                        <Check className="h-3 w-3" /> View in 3D
+                      </button>
+                    </th>
                   );
                 })}
-              </tbody>
-            </table>
-          )}
-        </div>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {rows.map((row) => {
+                const bestId = row.highlightBest ? row.highlightBest(list) : null;
+                return (
+                  <tr key={row.label} className="hover:bg-wash">
+                    <td className="px-3 py-2 text-xs font-bold text-muted">{row.label}</td>
+                    {list.map((ev) => {
+                      const isHighlighted = bestId === ev.robot.id;
+                      return (
+                        <td
+                          key={ev.robot.id}
+                          className={`border-l border-line px-3 py-2 ${
+                            isHighlighted ? 'bg-good font-bold text-ok' : 'text-ink'
+                          }`}
+                        >
+                          {row.render(ev)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
-    </div>
+    </dialog>
   );
 };

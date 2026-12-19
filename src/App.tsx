@@ -8,10 +8,7 @@ import { RobotCompareModal } from './components/RobotCompareModal';
 import { RobotRecommendation } from './components/RobotRecommendation';
 import { SAMPLE_EOATS } from './data/sampleEoats';
 import { exportModelToStlBlob, loadCadFile } from './engine/cadLoader';
-import {
-  computeAssemblyMassProperties,
-  createFlangeFrameFromSnap,
-} from './engine/massProperties';
+import { computeAssemblyMassProperties, createFlangeFrameFromSnap } from './engine/massProperties';
 import { generateHtmlSizingReport, generateJsonReport } from './engine/reportExport';
 import {
   computeOptimizationOpportunities,
@@ -100,15 +97,11 @@ export const App: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const massProps = useMemo(
-    () =>
-      computeAssemblyMassProperties(model.parts, unit, flangeFrame, workpiece, process),
+    () => computeAssemblyMassProperties(model.parts, unit, flangeFrame, workpiece, process),
     [model.parts, unit, flangeFrame, workpiece, process]
   );
 
-  const sizing = useMemo(
-    () => sizeRobotsForEoat(massProps, process),
-    [massProps, process]
-  );
+  const sizing = useMemo(() => sizeRobotsForEoat(massProps, process), [massProps, process]);
 
   const opportunities = useMemo(
     () =>
@@ -153,9 +146,7 @@ export const App: React.FC = () => {
       const loaded = await loadCadFile(file);
       setModel(loaded);
       setUnit(loaded.defaultUnit);
-      setFlangeFrame(
-        createFlangeFrameFromSnap(loaded.rawBounds, loaded.defaultUnit, 'neg-z')
-      );
+      setFlangeFrame(createFlangeFrameFromSnap(loaded.rawBounds, loaded.defaultUnit, 'neg-z'));
       setProcess((prev) => ({
         ...prev,
         measuredMassOverrideKg: null,
@@ -199,9 +190,7 @@ export const App: React.FC = () => {
       setModel((prev) => ({
         ...prev,
         parts: prev.parts.map((p) =>
-          p.included &&
-          metalIds.has(p.materialId) &&
-          !/flange|iso|bolt|pin|jaw/i.test(p.name)
+          p.included && metalIds.has(p.materialId) && !/flange|iso|bolt|pin|jaw/i.test(p.name)
             ? { ...p, materialId: 'cfrp', color: [0.22, 0.25, 0.3] }
             : p
         ),
@@ -295,7 +284,7 @@ export const App: React.FC = () => {
   }, [model]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#141517] text-[#d8d2c5] lg:h-screen lg:overflow-hidden">
+    <div className="sizer">
       <Header
         model={model}
         unit={unit}
@@ -308,11 +297,9 @@ export const App: React.FC = () => {
         onDownloadSampleStl={handleDownloadSampleStl}
       />
 
-      {/* 1997 DOOM / UAC 3-Bay Steel Console Workbench */}
-      <main className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
-        {/* Left Riveted Steel Console */}
-        <aside className="doom-steel-dark doom-bevel order-2 flex w-full shrink-0 flex-col lg:order-1 lg:w-[296px] xl:w-[318px]">
-          <div className="doom-steel grid shrink-0 grid-cols-2 gap-1 border-b-2 border-[#101214] p-1.5">
+      <main className="workspace">
+        <aside className="setup" id="setup" aria-label="Configure the assembly">
+          <div className="setup-tabs">
             {(
               [
                 { id: 'tooling', label: 'EOAT / CAD' },
@@ -322,9 +309,10 @@ export const App: React.FC = () => {
               <button
                 key={t.id}
                 type="button"
+                aria-pressed={leftTab === t.id}
                 onClick={() => setLeftTab(t.id)}
-                className={`py-1.5 font-pixel text-[9px] uppercase ${
-                  leftTab === t.id ? 'doom-btn-active' : 'doom-btn'
+                className={`py-1.5 label text-[11px] uppercase ${
+                  leftTab === t.id ? 'selected' : 'btn'
                 }`}
               >
                 {t.label}
@@ -332,7 +320,7 @@ export const App: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex-1 overflow-y-auto">
+          <div className="setup-body">
             {leftTab === 'tooling' ? (
               <FlangeMaterialPanel
                 parts={model.parts}
@@ -364,8 +352,7 @@ export const App: React.FC = () => {
           </div>
         </aside>
 
-        {/* Center Phobos Hangar 3D Viewport + Classic DOOM STBAR */}
-        <section className="order-1 flex min-w-0 flex-1 flex-col border-x-2 border-[#0e0f10] lg:order-2">
+        <section className="stage" id="stage" aria-label="3D model and mass properties">
           <CadViewport
             model={model}
             unit={unit}
@@ -385,8 +372,7 @@ export const App: React.FC = () => {
           />
         </section>
 
-        {/* Right Tactical Robot Sizing Console */}
-        <aside className="doom-bevel order-3 w-full shrink-0 lg:w-[392px] xl:w-[430px]">
+        <aside className="results" id="results" aria-label="Sizing results">
           <RobotRecommendation
             sizing={sizing}
             massProps={massProps}
@@ -400,6 +386,12 @@ export const App: React.FC = () => {
           />
         </aside>
       </main>
+
+      <nav aria-label="Workspace" className="jump-links">
+        <a href="#stage">3D view</a>
+        <a href="#setup">Configure</a>
+        <a href="#results">Results</a>
+      </nav>
 
       <PhysicsAuditPanel
         open={physicsModalOpen}

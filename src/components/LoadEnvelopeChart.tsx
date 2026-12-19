@@ -7,17 +7,14 @@ interface LoadEnvelopeChartProps {
   props: AssemblyMassProperties;
 }
 
-export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
-  evaluation,
-  props,
-}) => {
+export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({ evaluation, props }) => {
   const { robot, combinedFactor } = evaluation;
   const width = 420;
   const height = 154;
   const padL = 40;
-  const padR = 14;
+  const padR = 18;
   const padT = 16;
-  const padB = 26;
+  const padB = 32;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
@@ -63,30 +60,23 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
         <div>
-          <h4 className="font-pixel text-[9.5px] uppercase text-[#ffd452] doom-shadow">
-            CRT LOAD ENVELOPE
-          </h4>
-          <p className="font-mono text-[10px] text-[#9b968a]">
-            LR={actualLr.toFixed(0)}MM // D6={robot.d6OffsetMm}MM
+          <h4 className="section-title">Load envelope</h4>
+          <p className="font-mono text-xs text-muted">
+            LR={actualLr.toFixed(0)}MM · D6={robot.d6OffsetMm}MM
           </p>
         </div>
-        <div className="flex items-center gap-3 font-mono text-[10px] text-[#c4beb1]">
+        <div className="flex items-center gap-3 font-mono text-xs text-muted">
           <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 bg-[#36e636]" /> STAT
+            <span className="inline-block h-2 w-2 bg-ok" /> Static
           </span>
           <span className="flex items-center gap-1">
-            <span
-              className={`inline-block h-2 w-2 ${
-                passesCog ? 'bg-[#ffd452]' : 'bg-[#ff261c]'
-              }`}
-            />
+            <span className={`inline-block h-2 w-2 ${passesCog ? 'bg-orange' : 'bg-fail'}`} />
             {combinedFactor.toFixed(2)}X
           </span>
         </div>
       </div>
 
-      {/* 1997 Recessed Phobos Green-Phosphor CRT Monitor */}
-      <div className="doom-inset crt-scanlines relative overflow-hidden bg-[#060d06] p-1">
+      <div className="instrument p-2">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="h-auto w-full select-none"
@@ -94,30 +84,23 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
           aria-label="Robot Payload vs CoG Load Envelope Curve"
         >
           <defs>
-            <linearGradient id="doomNukageGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#33e633" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#146614" stopOpacity="0.04" />
+            <linearGradient id="envelopeArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#9ee1c6" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#9ee1c6" stopOpacity="0.04" />
             </linearGradient>
           </defs>
 
-          {/* CRT Phosphor Grid */}
+          {/* Reference grid */}
           {yTicks.map((val, idx) => {
             const y = yScale(val);
             return (
               <g key={idx}>
-                <line
-                  x1={padL}
-                  y1={y}
-                  x2={width - padR}
-                  y2={y}
-                  stroke="#133313"
-                  strokeWidth="1"
-                />
+                <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#535650" strokeWidth="1" />
                 <text
                   x={padL - 5}
                   y={y + 3}
                   textAnchor="end"
-                  className="fill-[#2ebd2e] font-mono text-[9px]"
+                  className="fill-[#eff1ec] font-mono text-xs"
                 >
                   {val >= 100 ? Math.round(val) : val.toFixed(val < 10 ? 1 : 0)}
                 </text>
@@ -129,19 +112,12 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
             const x = xScale(val);
             return (
               <g key={idx}>
-                <line
-                  x1={x}
-                  y1={padT}
-                  x2={x}
-                  y2={padT + plotH}
-                  stroke="#0e260e"
-                  strokeWidth="1"
-                />
+                <line x1={x} y1={padT} x2={x} y2={padT + plotH} stroke="#434640" strokeWidth="1" />
                 <text
                   x={x}
                   y={padT + plotH + 12}
                   textAnchor="middle"
-                  className="fill-[#2ebd2e] font-mono text-[9px]"
+                  className="fill-[#eff1ec] font-mono text-xs"
                 >
                   {val}
                 </text>
@@ -150,13 +126,20 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
           })}
 
           {/* Hard axes */}
-          <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#288028" strokeWidth="1.5" />
+          <line
+            x1={padL}
+            y1={padT}
+            x2={padL}
+            y2={padT + plotH}
+            stroke="#adafa6"
+            strokeWidth="1.5"
+          />
           <line
             x1={padL}
             y1={padT + plotH}
             x2={width - padR}
             y2={padT + plotH}
-            stroke="#288028"
+            stroke="#adafa6"
             strokeWidth="1.5"
           />
 
@@ -164,7 +147,7 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
             x={padL + plotW / 2}
             y={height - 2}
             textAnchor="middle"
-            className="fill-[#36e636] font-mono text-[9px]"
+            className="fill-[#9ee1c6] font-mono text-xs"
           >
             AXIAL COG OFFSET LZ (MM)
           </text>
@@ -173,37 +156,32 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
             y={padT + plotH / 2}
             textAnchor="middle"
             transform={`rotate(-90 10 ${padT + plotH / 2})`}
-            className="fill-[#36e636] font-mono text-[9px]"
+            className="fill-[#9ee1c6] font-mono text-xs"
           >
             KG
           </text>
 
-          {/* Safe zone nukage green fill */}
-          <polygon points={areaPts.join(' ')} fill="url(#doomNukageGrad)" />
+          {/* Calculated envelope */}
+          <polygon points={areaPts.join(' ')} fill="url(#envelopeArea)" />
 
           {actualLr > 5 && (
             <polyline
               points={centeredPts.join(' ')}
               fill="none"
-              stroke="#1f5e1f"
+              stroke="#e2e5df"
               strokeWidth="1.2"
               strokeDasharray="4 3"
             />
           )}
 
-          {/* Phosphor Safe Envelope Trace */}
-          <polyline
-            points={actualLrPts.join(' ')}
-            fill="none"
-            stroke="#36e636"
-            strokeWidth="2.2"
-          />
+          {/* Factored curve */}
+          <polyline points={actualLrPts.join(' ')} fill="none" stroke="#9ee1c6" strokeWidth="2.2" />
 
           <text
             x={width - padR - 2}
             y={yScale(robot.payloadKg) - 4}
             textAnchor="end"
-            className="fill-[#36e636] font-mono text-[9px] font-bold"
+            className="fill-[#9ee1c6] font-mono text-xs font-bold"
           >
             LIMIT {robot.payloadKg} KG
           </text>
@@ -214,7 +192,7 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
             y1={padT + plotH}
             x2={staticX}
             y2={Math.min(staticY, factoredY)}
-            stroke="#e8261a"
+            stroke="#ff824b"
             strokeOpacity="0.6"
             strokeDasharray="2 2"
           />
@@ -223,7 +201,7 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
             y1={staticY}
             x2={staticX}
             y2={factoredY}
-            stroke={passesCog ? '#ffd452' : '#ff261c'}
+            stroke={passesCog ? '#ff824b' : '#ff675e'}
             strokeWidth="2.2"
           />
 
@@ -233,8 +211,8 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
             y={staticY - 3}
             width="6"
             height="6"
-            fill="#36e636"
-            stroke="#060d06"
+            fill="#9ee1c6"
+            stroke="#202220"
             strokeWidth="1"
           />
 
@@ -244,8 +222,8 @@ export const LoadEnvelopeChart: React.FC<LoadEnvelopeChartProps> = ({
             y={factoredY - 4}
             width="8"
             height="8"
-            fill={passesCog ? '#ffd452' : '#ff261c'}
-            stroke="#060d06"
+            fill={passesCog ? '#ff824b' : '#ff675e'}
+            stroke="#202220"
             strokeWidth="1.2"
           />
         </svg>
